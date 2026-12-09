@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>AI 英文口說教練 v2.1 Final｜雲端全能作戰室</title>
+  <title>AI 英文口說教練 v2.2｜雲端全能作戰室</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -35,18 +35,21 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
 
-  <!-- 頂部導覽列（手機簡潔、桌機完整導覽） -->
+  <!-- 頂部導覽列（手機、平板、桌機皆顯示版本號與歷程入口） -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="text-2xl shrink-0">🎙️</span>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-bold text-base sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
-            <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full">v2.1 Final</span>
+            <button onclick="openVersionModal()" title="點擊查看版本更新紀錄" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition shrink-0">
+              <span>v2.2</span>
+              <span class="text-[9px] opacity-75">ⓘ</span>
+            </button>
           </div>
           <div class="flex items-center gap-2 text-[11px] truncate">
-            <span id="api-status-badge" class="text-amber-600 font-medium">● 未設 API Key</span>
+            <span id="api-status-badge" class="text-amber-600 font-medium">● 體驗模式</span>
             <span class="text-slate-300">|</span>
             <span id="cloud-status-badge" class="text-sky-600 font-bold">☁️ 雲端已設定</span>
           </div>
@@ -405,9 +408,12 @@
         <input type="url" id="gas-url-input" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
         <p class="text-[11px] text-slate-500 mt-1">已預先填入你的雲端後端網址，如需更換可直接修改。</p>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
-        <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
+      <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v2.2)</button>
+        <div class="flex gap-2">
+          <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
+          <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
+        </div>
       </div>
     </div>
   </div>
@@ -427,6 +433,43 @@
           <input type="password" id="new-user-pin" maxlength="6" placeholder="PIN碼 (如 1234)" class="p-2 border border-slate-300 rounded-xl text-xs" />
         </div>
         <button onclick="createNewUser()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">建立並登入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：版本演進紀錄 ==================== -->
+  <div id="version-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="font-bold text-lg text-slate-900">📋 版本更新歷程</h2>
+          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v2.2</span>（固定檔名 index.html）</p>
+        </div>
+        <button onclick="closeVersionModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-indigo-800">v2.2（目前版本）</span>
+            <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">最新</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">全裝置（手機／平板／桌機）頂部固定顯示版本號標籤，並新增版本歷程視窗方便核對部署是否成功覆蓋。</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800">v2.1</div>
+          <p class="text-slate-600 leading-relaxed">內建 Google Apps Script 雲端後端網址、支援後端 PIN 碼驗證（verifyPin）、修正 POST CORS 與中英文表頭相容。</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800">v2.0</div>
+          <p class="text-slate-600 leading-relaxed">整合每日 15 分鐘新聞（科技／金融／台灣時事）、雲端詞彙庫與隨堂抽考、隨手拍雲端圖庫、近 14 天學習趨勢圖與多帳號管理。</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800">v1.0</div>
+          <p class="text-slate-600 leading-relaxed">初版隨身作戰室（行前 5 分鐘速成包、智慧多語氣翻譯、拍照情境翻譯、字彙升級庫與卡關急救包）。</p>
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button onclick="closeVersionModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl">關閉</button>
       </div>
     </div>
   </div>
@@ -1523,7 +1566,7 @@
       }
     }
 
-    // ==================== 設定與多使用者管理（支援雲端 verifyPin） ====================
+    // ==================== 設定、版本與多使用者管理（支援雲端 verifyPin） ====================
     function openSettingsModal() {
       document.getElementById('api-key-input').value = state.apiKey;
       document.getElementById('model-select').value = state.model;
@@ -1544,6 +1587,13 @@
         syncUserDataFromCloud();
         logActivity('登入', '連線設定並登入雲端', 1);
       }
+    }
+
+    function openVersionModal() {
+      document.getElementById('version-modal').classList.remove('hidden');
+    }
+    function closeVersionModal() {
+      document.getElementById('version-modal').classList.add('hidden');
     }
 
     function openUserModal() {
@@ -1640,10 +1690,8 @@
       renderVocabList();
       renderPhotoGallery();
       renderActivityLogs();
-      if (state.gasUrl) {
-        syncUserDataFromCloud();
-        loadNewsList();
-      }
+      syncUserDataFromCloud();
+      loadNewsList(false);
     });
   </script>
 </body>
