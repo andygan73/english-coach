@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AI 英文口說教練｜隨身作戰室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pulse-mic { animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    /* iOS Safari 避免輸入框小於 16px 時自動放大畫面 */
+    input, textarea, select { font-size: 16px !important; }
+    @media (min-width: 768px) {
+      input, textarea, select { font-size: 14px !important; }
+    }
+    /* 隱藏橫向捲動條但保留滑動 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- 頂部導覽與戰情室（手機／iPad／筆電三端響應式） -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xl sm:text-2xl shrink-0">🎙️</span>
+        <div class="truncate">
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight truncate">AI 英文口說教練</h1>
+          <p id="api-status-badge" class="text-[11px] sm:text-xs text-amber-600 font-medium truncate">● 體驗模式（未設定 API Key）</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="speed-toggle" onclick="toggleSpeed()" class="px-2.5 sm:px-3 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-xl border border-slate-300 transition">
+          🔊 <span class="hidden sm:inline">語速: </span><span id="speed-label">1.0x</span>
+        </button>
+        <button onclick="openSettingsModal()" class="px-2.5 sm:px-3 py-2 text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 active:scale-95 rounded-xl border border-indigo-200 transition">
+          ⚙️ <span class="hidden sm:inline">API </span>設定
+        </button>
+      </div>
+    </div>
+
+    <!-- 學習戰情室儀表板：手機 2x2 格、iPad/筆電 4 欄橫排 -->
+    <div class="bg-slate-900 text-white py-2.5 sm:py-3 px-3 sm:px-6">
+      <div class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-center">
+        <div class="bg-slate-800/80 rounded-xl p-2 sm:p-2.5">
+          <div class="text-[11px] sm:text-xs text-slate-400">今日達成率</div>
+          <div id="stat-goal" class="text-base sm:text-lg font-bold text-emerald-400">0%</div>
+          <div class="text-[10px] text-slate-400">目標 5 句</div>
+        </div>
+        <div class="bg-slate-800/80 rounded-xl p-2 sm:p-2.5">
+          <div class="text-[11px] sm:text-xs text-slate-400">開口主動詞彙</div>
+          <div id="stat-vocab" class="text-base sm:text-lg font-bold text-sky-400">0</div>
+          <div class="text-[10px] text-slate-400">唸過才算數</div>
+        </div>
+        <div class="bg-slate-800/80 rounded-xl p-2 sm:p-2.5">
+          <div class="text-[11px] sm:text-xs text-slate-400">老面孔戒斷</div>
+          <div id="stat-upgrade" class="text-base sm:text-lg font-bold text-amber-400">0 次</div>
+          <div class="text-[10px] text-slate-400">進階替換</div>
+        </div>
+        <div class="bg-slate-800/80 rounded-xl p-2 sm:p-2.5">
+          <div class="text-[11px] sm:text-xs text-slate-400">連續練習</div>
+          <div id="stat-streak" class="text-base sm:text-lg font-bold text-rose-400">1 天</div>
+          <div class="text-[10px] text-slate-400">保持手感</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區：iPad/筆電 寬螢幕雙欄並排，iPhone 單欄流暢滑動 -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4">
+    <!-- 頂部分頁列（平板與桌機顯示；手機改為底部固定導覽列） -->
+    <div class="hidden sm:flex gap-2 mb-5 bg-slate-200/70 p-1.5 rounded-xl max-w-xl">
+      <button onclick="switchTab('warroom')" id="tab-warroom" class="flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition">
+        ⚡ 即時作戰室
+      </button>
+      <button onclick="switchTab('upgrader')" id="tab-upgrader" class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+        🔄 字彙升級庫
+      </button>
+      <button onclick="switchTab('survival')" id="tab-survival" class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+        🛟 卡關急救包
+      </button>
+    </div>
+
+    <!-- 分頁 1：即時作戰室（lg 筆電/橫向 iPad 自動分成左右雙欄：左輸入、右結果＋跟讀） -->
+    <section id="panel-warroom" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      
+      <!-- 左欄（5 欄）：場景與輸入區 -->
+      <div class="lg:col-span-5 space-y-4">
+        <!-- 子功能切換（手機可橫向滑動不折行） -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="switchMode('scenario')" id="mode-scenario" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm">
+            🚀 行前 5 分鐘速成
+          </button>
+          <button onclick="switchMode('translate')" id="mode-translate" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">
+            💬 智慧多語氣翻譯
+          </button>
+          <button onclick="switchMode('photo')" id="mode-photo" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">
+            📷 拍照情境翻譯
+          </button>
+        </div>
+
+        <!-- 模式 A：行前 5 分鐘速成包 -->
+        <div id="box-scenario" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <label class="block text-sm font-bold text-slate-700">輸入即將面臨的場景（開會、聊天、出國等）：</label>
+          <textarea id="scenario-input" rows="3" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="例如：等一下開會要跟客戶解釋 firmware bug 導致延遲，但下週一定會解掉"></textarea>
+          <div class="flex justify-between items-center pt-1">
+            <button onclick="fillSampleScenario()" class="text-xs text-indigo-600 font-medium hover:underline py-1">填入範例場景</button>
+            <button onclick="runScenarioBooster()" id="btn-scenario" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow transition">
+              ✨ 產出專屬小抄
+            </button>
+          </div>
+        </div>
+
+        <!-- 模式 B：智慧多語氣翻譯 -->
+        <div id="box-translate" class="hidden bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <label class="block text-sm font-bold text-slate-700">輸入想說的中文（支援中英夾雜）：</label>
+          <textarea id="translate-input" rows="3" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="例如：這個 issue 我們還在找 bottleneck，有進度馬上 update 給你"></textarea>
+          <div class="flex justify-between items-center pt-1">
+            <button onclick="fillSampleTranslate()" class="text-xs text-indigo-600 font-medium hover:underline py-1">填入中英夾雜範例</button>
+            <button onclick="runSmartTranslate()" id="btn-translate" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow transition">
+              🔄 轉換三種語氣
+            </button>
+          </div>
+        </div>
+
+        <!-- 模式 C：拍照情境翻譯 -->
+        <div id="box-photo" class="hidden bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <label class="block text-sm font-bold text-slate-700">拍下菜單、簡報或物品，立即學怎麼開口說：</label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <label class="cursor-pointer flex-1 justify-center px-4 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow transition inline-flex items-center gap-2">
+              <span>📷 拍照 / 選擇圖片</span>
+              <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
+            </label>
+            <button onclick="runSamplePhoto()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300">
+              ☕ 試用咖啡廳菜單範例
+            </button>
+          </div>
+          <div id="photo-preview-wrap" class="hidden pt-2">
+            <img id="photo-preview" class="max-h-52 w-full object-contain rounded-xl border border-slate-200 bg-slate-100" alt="預覽圖片" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 右欄（7 欄）：AI 小抄結果與無壓力語音跟讀區 -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- AI 輸出結果區 -->
+        <div id="ai-output" class="space-y-4"></div>
+
+        <!-- 無壓力語音跟讀練習區 -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h3 class="font-bold text-sm text-slate-800">🎤 無壓力開口跟讀測試區</h3>
+            <span class="text-[11px] text-slate-400">不打分數・聽得懂就過關</span>
+          </div>
+          <div class="p-3 sm:p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="text-xs text-slate-500 mb-1">目標練習句（點擊任一句的「🎯 帶入跟讀」或直接唸你想說的英文）：</div>
+            <div id="target-sentence" class="font-bold text-indigo-700 text-base leading-relaxed">We are currently isolating the root cause and will keep you posted.</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="speakText(document.getElementById('target-sentence').innerText)" class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white text-sm font-bold rounded-xl transition flex items-center justify-center gap-2">
+              <span>🔊 聽示範發音</span>
+            </button>
+            <button id="mic-btn" onclick="toggleSpeechRecognition()" class="w-full py-3 px-4 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white text-sm font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+              <span>🎙️ 按下開始說英文</span>
+            </button>
+          </div>
+          <div id="stt-result-box" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm">
+            <div class="text-xs text-emerald-700 font-bold mb-1">系統聽到的內容：</div>
+            <div id="stt-transcript" class="text-slate-900 font-medium"></div>
+            <div id="stt-feedback" class="text-xs text-emerald-600 mt-1 font-bold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：老面孔字彙升級庫（iPhone 1欄 / iPad 2欄 / 筆電 2欄） -->
+    <section id="panel-upgrader" class="hidden space-y-4">
+      <div class="bg-indigo-50 border border-indigo-100 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm text-indigo-800">
+        💡 <strong>戒斷老面孔單字</strong>：別再只用 good, bad, problem, fix, check！點選發音跟著唸一次，即可解鎖進階替換詞彙。
+      </div>
+      <div id="upgrader-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- 分頁 3：卡關急救包（iPhone 1欄 / iPad & 筆電 2欄） -->
+    <section id="panel-survival" class="hidden space-y-4">
+      <div class="bg-amber-50 border border-amber-100 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm text-amber-800">
+        🛟 <strong>腦袋一片空白時的救命句</strong>：講到一半忘記單字沒關係，先用緩衝句爭取 3 秒思考時間！
+      </div>
+      <div id="survival-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+    </section>
+  </main>
+
+  <!-- iPhone 手機專屬底部固定導覽列（單手拇指好按） -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-30 flex justify-around items-center py-1.5" style="padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));">
+    <button onclick="switchTab('warroom')" id="mob-tab-warroom" class="flex-1 flex flex-col items-center py-1 text-indigo-600 font-bold">
+      <span class="text-lg leading-none">⚡</span>
+      <span class="text-[11px] mt-1">作戰室</span>
+    </button>
+    <button onclick="switchTab('upgrader')" id="mob-tab-upgrader" class="flex-1 flex flex-col items-center py-1 text-slate-500 font-medium">
+      <span class="text-lg leading-none">🔄</span>
+      <span class="text-[11px] mt-1">字彙升級</span>
+    </button>
+    <button onclick="switchTab('survival')" id="mob-tab-survival" class="flex-1 flex flex-col items-center py-1 text-slate-500 font-medium">
+      <span class="text-lg leading-none">🛟</span>
+      <span class="text-[11px] mt-1">急救包</span>
+    </button>
+  </nav>
+
+  <!-- API Key 設定視窗 -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-lg text-slate-900">⚙️ Gemini API 設定</h2>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        貼上從 Google AI Studio 取得的 API Key（支援 <code>AQ.</code> 與 <code>AIza</code> 開頭金鑰）。金鑰僅儲存在你目前瀏覽器的本機儲存空間，不會上傳至任何第三方伺服器。
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
+        <input type="password" id="api-key-input" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="貼上 AQ.Ab8RN6... 或 AIzaSy..." />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">使用模型</label>
+        <select id="model-select" class="w-full p-3 border border-slate-300 rounded-xl bg-white">
+          <option value="gemini-2.5-flash">gemini-2.5-flash（推薦，速度快且支援拍照）</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 pb-2 sm:pb-0">
+        <button onclick="clearApiKey()" class="px-3.5 py-2.5 text-xs text-rose-600 hover:bg-rose-50 rounded-xl font-bold">清除金鑰</button>
+        <button onclick="saveApiKey()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      apiKey: localStorage.getItem('gemini_coach_key') || '',
+      model: localStorage.getItem('gemini_coach_model') || 'gemini-2.5-flash',
+      speechRate: 1.0,
+      sentencesSpoken: parseInt(localStorage.getItem('coach_sentences') || '0', 10),
+      vocabList: JSON.parse(localStorage.getItem('coach_vocab') || '[]'),
+      upgradesCount: parseInt(localStorage.getItem('coach_upgrades') || '0', 10),
+      streak: parseInt(localStorage.getItem('coach_streak') || '1', 10),
+      isRecording: false,
+      recognition: null
+    };
+
+    const UPGRADER_DATA = [
+      { basic: 'Problem / Issue', upgrades: [
+        { word: 'bottleneck', zh: '瓶頸、卡關點', ex: 'Testing is currently our main bottleneck.' },
+        { word: 'glitch', zh: '小故障、系統異常', ex: 'We found a minor firmware glitch.' },
+        { word: 'concern', zh: '隱憂、顧慮', ex: 'Timeline is my primary concern right now.' }
+      ]},
+      { basic: 'Fix / Solve', upgrades: [
+        { word: 'resolve', zh: '徹底解決', ex: 'We will resolve this issue by Friday.' },
+        { word: 'address', zh: '處理、應對', ex: 'Let us address the root cause first.' },
+        { word: 'work around', zh: '繞道暫解', ex: 'We can work around this bug for now.' }
+      ]},
+      { basic: 'Check / Look at', upgrades: [
+        { word: 'verify', zh: '驗證、確認無誤', ex: 'Please verify the log data again.' },
+        { word: 'review', zh: '審視、檢討', ex: 'Let us review the test results together.' },
+        { word: 'keep an eye on', zh: '密切關注', ex: 'I will keep an eye on the server status.' }
+      ]},
+      { basic: 'Good / Great', upgrades: [
+        { word: 'solid', zh: '扎實可靠的', ex: 'That is a very solid engineering plan.' },
+        { word: 'promising', zh: '有前景的、樂觀的', ex: 'The early test results look promising.' },
+        { word: 'smooth', zh: '順利流暢的', ex: 'The deployment went quite smooth.' }
+      ]}
+    ];
+
+    const SURVIVAL_DATA = [
+      { tag: '腦袋空白緩衝', en: 'How should I put this... let me think for a second.', zh: '該怎麼說呢……讓我想一下。' },
+      { tag: '換句話說重講', en: 'What I am trying to say is, we need more time for testing.', zh: '我想表達的是，我們需要更多測試時間。' },
+      { tag: '忘記單字繞路法', en: 'It is a feature that helps us track the error logs automatically.', zh: '這是一個能幫我們自動追蹤錯誤紀錄的功能。' },
+      { tag: '沒聽清楚請重說', en: 'Could you walk me through that part one more time?', zh: '你可以再帶我順一次那部分嗎？' },
+      { tag: '確認雙方共識', en: 'Just to make sure we are on the same page...', zh: '只是想確認一下我們的認知是一致的……' }
+    ];
+
+    function updateDashboard() {
+      const pct = Math.min(100, Math.round((state.sentencesSpoken / 5) * 100));
+      document.getElementById('stat-goal').innerText = pct + '%';
+      document.getElementById('stat-vocab').innerText = state.vocabList.length;
+      document.getElementById('stat-upgrade').innerText = state.upgradesCount + ' 次';
+      document.getElementById('stat-streak').innerText = state.streak + ' 天';
+
+      const badge = document.getElementById('api-status-badge');
+      if (state.apiKey) {
+        badge.innerText = '● 已連線（' + state.model + '）';
+        badge.className = 'text-[11px] sm:text-xs text-emerald-600 font-bold truncate';
+      } else {
+        badge.innerText = '● 體驗模式（未設定 API Key）';
+        badge.className = 'text-[11px] sm:text-xs text-amber-600 font-medium truncate';
+      }
+    }
+
+    function recordPractice(words = [], isUpgrade = false) {
+      state.sentencesSpoken += 1;
+      localStorage.setItem('coach_sentences', state.sentencesSpoken);
+      if (isUpgrade) {
+        state.upgradesCount += 1;
+        localStorage.setItem('coach_upgrades', state.upgradesCount);
+      }
+      words.forEach(w => {
+        const clean = w.trim().toLowerCase();
+        if (clean && !state.vocabList.includes(clean)) {
+          state.vocabList.push(clean);
+        }
+      });
+      localStorage.setItem('coach_vocab', JSON.stringify(state.vocabList));
+      updateDashboard();
+    }
+
+    function toggleSpeed() {
+      state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+      document.getElementById('speed-label').innerText = state.speechRate.toFixed(2).replace('.00', '.0') + 'x';
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('此瀏覽器不支援語音朗讀');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = state.speechRate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function setPracticeTarget(sentence, vocab = []) {
+      document.getElementById('target-sentence').innerText = sentence;
+      speakText(sentence);
+      if (vocab.length > 0) {
+        recordPractice(vocab, true);
+      }
+      if (window.innerWidth < 1024) {
+        document.getElementById('target-sentence').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function toggleSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('您的瀏覽器不支援語音辨識，建議使用 Chrome 或 Safari。');
+        return;
+      }
+      const btn = document.getElementById('mic-btn');
+      if (state.isRecording && state.recognition) {
+        state.recognition.stop();
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        state.isRecording = true;
+        btn.classList.add('pulse-mic');
+        btn.innerHTML = '<span>⏹️ 聆聽中... 點擊停止</span>';
+      };
+      rec.onend = () => {
+        state.isRecording = false;
+        btn.classList.remove('pulse-mic');
+        btn.innerHTML = '<span>🎙️ 按下開始說英文</span>';
+      };
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('stt-result-box').classList.remove('hidden');
+        document.getElementById('stt-transcript').innerText = '"' + transcript + '"';
+        document.getElementById('stt-feedback').innerText = '✅ 太棒了！系統成功辨識你的發音，已計入今日開口進度！';
+        const words = transcript.split(/\s+/).filter(w => w.length > 4);
+        recordPractice(words.slice(0, 2), false);
+      };
+      rec.onerror = (e) => {
+        alert('麥克風辨識未成功（' + e.error + '），請確認已允許麥克風權限後再試一次。');
+      };
+      state.recognition = rec;
+      rec.start();
+    }
+
+    function switchTab(tab) {
+      ['warroom', 'upgrader', 'survival'].forEach(t => {
+        const panel = document.getElementById('panel-' + t);
+        if (t === 'warroom') {
+          panel.classList.toggle('hidden', t !== tab);
+        } else {
+          panel.classList.toggle('hidden', t !== tab);
+        }
+        const btn = document.getElementById('tab-' + t);
+        if (btn) {
+          btn.className = t === tab
+            ? 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition'
+            : 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        }
+        const mobBtn = document.getElementById('mob-tab-' + t);
+        if (mobBtn) {
+          mobBtn.className = t === tab
+            ? 'flex-1 flex flex-col items-center py-1 text-indigo-600 font-bold'
+            : 'flex-1 flex flex-col items-center py-1 text-slate-500 font-medium';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchMode(mode) {
+      ['scenario', 'translate', 'photo'].forEach(m => {
+        document.getElementById('box-' + m).classList.toggle('hidden', m !== mode);
+        const btn = document.getElementById('mode-' + m);
+        btn.className = m === mode
+          ? 'shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm'
+          : 'shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300';
+      });
+    }
+
+    function openSettingsModal() {
+      document.getElementById('api-key-input').value = state.apiKey;
+      document.getElementById('model-select').value = state.model;
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+    function saveApiKey() {
+      state.apiKey = document.getElementById('api-key-input').value.trim();
+      state.model = document.getElementById('model-select').value;
+      localStorage.setItem('gemini_coach_key', state.apiKey);
+      localStorage.setItem('gemini_coach_model', state.model);
+      updateDashboard();
+      closeSettingsModal();
+    }
+    function clearApiKey() {
+      state.apiKey = '';
+      localStorage.removeItem('gemini_coach_key');
+      document.getElementById('api-key-input').value = '';
+      updateDashboard();
+      closeSettingsModal();
+    }
+
+    async function callGemini(promptText, imageBase64 = null, mimeType = 'image/jpeg') {
+      if (!state.apiKey) return null;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
+      const parts = [{ text: promptText }];
+      if (imageBase64) {
+        parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
+      }
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': state.apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(raw);
+    }
+
+    function fillSampleScenario() {
+      document.getElementById('scenario-input').value = '等一下開會要跟客戶解釋 firmware bug 導致延遲，但下週一定會解掉';
+    }
+    function fillSampleTranslate() {
+      document.getElementById('translate-input').value = '這個 issue 我們還在找 bottleneck，有進度馬上 update 給你';
+    }
+
+    async function runScenarioBooster() {
+      const input = document.getElementById('scenario-input').value.trim();
+      if (!input) return alert('請先輸入場景描述！');
+      const out = document.getElementById('ai-output');
+      out.innerHTML = '<div class="p-4 bg-white rounded-2xl text-sm text-indigo-600 font-bold border border-indigo-100">⏳ AI 正在為你準備行前 5 分鐘速成包...</div>';
+
+      if (!state.apiKey) {
+        renderScenarioResult({
+          vocab: [
+            { word: 'bottleneck', zh: '瓶頸' },
+            { word: 'isolate', zh: '隔離釐清' },
+            { word: 'mitigate', zh: '緩解降低' },
+            { word: 'rollout', zh: '釋出部署' },
+            { word: 'on track', zh: '按進度進行' }
+          ],
+          phrases: [
+            { role: '開場破冰', en: 'Thanks for joining. I want to give you a quick update on our timeline.', zh: '感謝與會，我想快速同步一下目前的時程進度。' },
+            { role: '核心表達', en: 'We hit a minor firmware glitch, which caused a slight delay, but we have isolated the root cause.', zh: '我們遇到一個小的韌體異常導致些微延遲，但已經釐清根本原因。' },
+            { role: '收尾緩衝', en: 'We are on track to resolve it and deliver the fix by next week.', zh: '我們正按進度解決中，預計下週交付修正版。' }
+          ],
+          qa: [
+            { q: 'Will this affect the final launch date?', a: 'Not at all. We have built buffer time into our schedule.' }
+          ]
+        });
+        return;
+      }
+
+      try {
+        const prompt = `你是一位專為台灣工程師與主管設計的英文口說教練。針對場景：「${input}」，請回傳 JSON 格式（不要 markdown 標記）：
+        {"vocab":[{"word":"英文單字","zh":"中文"}],"phrases":[{"role":"開場破冰/核心表達/收尾緩衝","en":"道地英文句子","zh":"中文翻譯"}],"qa":[{"q":"對方可能問的英文問題","a":"簡短自信的英文回答"}]}`;
+        const result = await callGemini(prompt);
+        renderScenarioResult(result);
+      } catch (err) {
+        out.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">呼叫失敗：${err.message}</div>`;
+      }
+    }
+
+    function renderScenarioResult(data) {
+      const out = document.getElementById('ai-output');
+      const vocabHtml = (data.vocab || []).map(v => `
+        <button onclick="speakText('${v.word}'); recordPractice(['${v.word}'], true)" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 active:scale-95 border border-sky-200 rounded-xl text-xs text-left transition">
+          <span class="font-bold text-sky-800">🔊 ${v.word}</span> <span class="text-slate-600">${v.zh}</span>
+        </button>`).join('');
+
+      const phrasesHtml = (data.phrases || []).map(p => `
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">${p.role}</span>
+            <div class="flex gap-2">
+              <button onclick="speakText(\`${p.en.replace(/"/g, '&quot;')}\`)" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 font-bold">🔊 朗讀</button>
+              <button onclick="setPracticeTarget(\`${p.en.replace(/"/g, '&quot;')}\`)" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold">🎯 跟讀</button>
+            </div>
+          </div>
+          <div class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${p.en}</div>
+          <div class="text-xs text-slate-500">${p.zh}</div>
+        </div>`).join('');
+
+      const qaHtml = (data.qa || []).map(item => `
+        <div class="p-3.5 bg-amber-50/70 rounded-xl border border-amber-200 text-xs sm:text-sm space-y-1.5">
+          <div class="font-bold text-amber-900">❓ 預期提問：${item.q}</div>
+          <div class="text-slate-800">💡 建議回答：${item.a} <button onclick="speakText(\`${item.a.replace(/"/g, '&quot;')}\`)" class="ml-1 px-2 py-0.5 bg-white border border-amber-200 rounded text-indigo-600 font-bold text-xs">🔊 聽發音</button></div>
+        </div>`).join('');
+
+      out.innerHTML = `
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <div class="text-xs font-bold text-slate-500 mb-2">🔑 必備核心單字（點擊發音並收錄進度）</div>
+            <div class="flex flex-wrap gap-2">${vocabHtml}</div>
+          </div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-500">🗣️ 實戰三部曲句型</div>
+            ${phrasesHtml}
+          </div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-500">🛡️ 預期提問與應對</div>
+            ${qaHtml}
+          </div>
+        </div>`;
+    }
+
+    async function runSmartTranslate() {
+      const input = document.getElementById('translate-input').value.trim();
+      if (!input) return alert('請輸入想翻譯的句子！');
+      const out = document.getElementById('ai-output');
+      out.innerHTML = '<div class="p-4 bg-white rounded-2xl text-sm text-indigo-600 font-bold border border-indigo-100">⏳ 正在轉換三種道地語氣...</div>';
+
+      if (!state.apiKey) {
+        renderTranslateResult({
+          versions: [
+            { style: '口語自然版', en: 'We are still trying to figure out the bottleneck and will keep you updated.', tip: 'figure out 比 find 更自然' },
+            { style: '職場專業版', en: 'We are currently identifying the bottleneck and will provide an update shortly.', tip: 'identifying 適合正式彙報' },
+            { style: '極簡救命版', en: 'We are checking the bottleneck now. I will update you soon.', tip: '短句最不容易唸錯' }
+          ],
+          new_word: 'bottleneck'
+        });
+        return;
+      }
+
+      try {
+        const prompt = `將以下中文或中英夾雜句子翻成三種英文口說語氣：「${input}」。回傳 JSON：
+        {"versions":[{"style":"口語自然版","en":"英文","tip":"學習亮點"},{"style":"職場專業版","en":"英文","tip":"學習亮點"},{"style":"極簡救命版","en":"英文","tip":"學習亮點"}],"new_word":"推薦學的一個單字"}`;
+        const result = await callGemini(prompt);
+        renderTranslateResult(result);
+      } catch (err) {
+        out.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">呼叫失敗：${err.message}</div>`;
+      }
+    }
+
+    function renderTranslateResult(data) {
+      const out = document.getElementById('ai-output');
+      const cards = (data.versions || []).map(v => `
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-xs font-bold text-indigo-700">${v.style}</span>
+            <div class="flex gap-2">
+              <button onclick="speakText(\`${v.en.replace(/"/g, '&quot;')}\`)" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700">🔊 朗讀</button>
+              <button onclick="setPracticeTarget(\`${v.en.replace(/"/g, '&quot;')}\`, ['${data.new_word || ''}'])" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold">🎯 跟讀</button>
+            </div>
+          </div>
+          <div class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${v.en}</div>
+          <div class="text-xs text-emerald-700">💡 ${v.tip}</div>
+        </div>`).join('');
+
+      out.innerHTML = `<div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">${cards}</div>`;
+    }
+
+    function runSamplePhoto() {
+      renderPhotoResult({
+        summary: '咖啡廳英文菜單：提供手沖咖啡、燕麥奶拿鐵與可客製化甜度/冰塊的飲品。',
+        speak_prompts: [
+          { en: 'Could I get an iced oat milk latte with less ice, please?', zh: '請問可以給我一杯去冰（少冰）的燕麥奶拿鐵嗎？' },
+          { en: 'What is your most popular pour-over coffee today?', zh: '你們今天最受歡迎的手沖咖啡是哪一款？' }
+        ],
+        vocab: ['oat milk（燕麥奶）', 'pour-over（手沖咖啡）', 'less ice（少冰）']
+      });
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        const preview = document.getElementById('photo-preview');
+        preview.src = dataUrl;
+        document.getElementById('photo-preview-wrap').classList.remove('hidden');
+
+        if (!state.apiKey) {
+          alert('目前為體驗模式，請先點擊右上角「⚙️ 設定」貼入 Gemini API Key 即可解析真實照片！以下先顯示範例結果。');
+          runSamplePhoto();
+          return;
+        }
+
+        const out = document.getElementById('ai-output');
+        out.innerHTML = '<div class="p-4 bg-white rounded-2xl text-sm text-emerald-600 font-bold border border-emerald-100">📷 AI 正在判讀照片並生成開口句型...</div>';
+        try {
+          const base64 = dataUrl.split(',')[1];
+          const prompt = `請看這張圖片，用繁體中文簡述重點，並提供 2 句在這個場景下可以直接對外國人開口說的道地英文句子，以及 3 個實用單字。回傳 JSON：
+          {"summary":"圖片重點翻譯","speak_prompts":[{"en":"英文句","zh":"中文"}],"vocab":["word（中文）"]}`;
+          const result = await callGemini(prompt, base64, file.type || 'image/jpeg');
+          renderPhotoResult(result);
+        } catch (err) {
+          out.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">圖片解析失敗：${err.message}</div>`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPhotoResult(data) {
+      const out = document.getElementById('ai-output');
+      const prompts = (data.speak_prompts || []).map(p => `
+        <div class="p-3.5 bg-emerald-50/70 rounded-xl border border-emerald-200 space-y-1.5">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-xs font-bold text-emerald-800">🗣️ 現場直接這樣開口</span>
+            <div class="flex gap-2">
+              <button onclick="speakText(\`${p.en.replace(/"/g, '&quot;')}\`)" class="px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-700">🔊 朗讀</button>
+              <button onclick="setPracticeTarget(\`${p.en.replace(/"/g, '&quot;')}\`)" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold">🎯 跟讀</button>
+            </div>
+          </div>
+          <div class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${p.en}</div>
+          <div class="text-xs text-slate-600">${p.zh}</div>
+        </div>`).join('');
+
+      out.innerHTML = `
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="text-sm font-bold text-slate-800">📋 畫面解析：${data.summary}</div>
+          ${prompts}
+          <div class="text-xs text-slate-600">📌 實用詞彙：${(data.vocab || []).join('、')}</div>
+        </div>`;
+    }
+
+    function renderStaticLists() {
+      document.getElementById('upgrader-list').innerHTML = UPGRADER_DATA.map(group => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="text-xs font-bold text-rose-600">🚫 少用：${group.basic}</div>
+          ${group.upgrades.map(u => `
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+              <div class="flex justify-between items-center gap-2">
+                <span class="font-bold text-indigo-700 text-sm">✨ ${u.word} <span class="text-xs font-normal text-slate-500">(${u.zh})</span></span>
+                <button onclick="setPracticeTarget('${u.ex}', ['${u.word}'])" class="shrink-0 text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1.5 rounded-lg font-bold active:scale-95">🔊 唸這句</button>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-700">${u.ex}</div>
+            </div>`).join('')}
+        </div>`).join('');
+
+      document.getElementById('survival-list').innerHTML = SURVIVAL_DATA.map(s => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <span class="inline-block text-[11px] font-bold px-2 py-0.5 bg-amber-100 text-amber-800 rounded">${s.tag}</span>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">${s.en}</div>
+            <div class="text-xs text-slate-500">${s.zh}</div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="speakText('${s.en}')" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">🔊 聽示範</button>
+            <button onclick="setPracticeTarget('${s.en}')" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold">🎯 帶入跟讀</button>
+          </div>
+        </div>`).join('');
+    }
+
+    renderStaticLists();
+    updateDashboard();
+  </script>
+</body>
+</html>
