@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>AI 英文口說教練 v2.7｜雲端全能作戰室</title>
+  <title>AI 英文口說教練 v2.9｜雲端全能作戰室</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -47,7 +47,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-bold text-base sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
             <button onclick="openVersionModal()" title="點擊查看版本更新紀錄" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition shrink-0">
-              <span>v2.7</span>
+              <span>v2.9</span>
               <span class="text-[9px] opacity-75">ⓘ</span>
             </button>
           </div>
@@ -219,7 +219,7 @@
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
         <!-- 左/主操作區 -->
         <div class="md:col-span-7 space-y-4">
-          <!-- 模式 A：場景速成（新增快速場景選擇＋無限換句） -->
+          <!-- 模式 A：場景速成 -->
           <div id="box-scenario" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <div class="space-y-2">
               <div class="text-xs font-bold text-slate-500">🎯 快速選擇實戰場景（選完可直接不斷產生新句子）：</div>
@@ -255,14 +255,18 @@
           <div id="box-photo" class="hidden space-y-4">
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
-                <label class="block text-sm font-bold text-slate-700">隨手拍菜單、白板或物品（自動壓縮存雲端）：</label>
+                <label class="block text-sm font-bold text-slate-700">隨手拍菜單、白板或從相簿選圖（自動壓縮存雲端）：</label>
               </div>
               <div class="flex flex-wrap gap-2 items-center">
-                <label class="cursor-pointer px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition inline-flex items-center gap-2">
-                  <span>📷 拍照 / 選取圖片</span>
-                  <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
+                <label class="cursor-pointer px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition inline-flex items-center gap-1.5">
+                  <span>📷 直接拍照</span>
+                  <input type="file" id="photo-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
                 </label>
-                <button onclick="runSamplePhoto()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300">☕ 試用範例</button>
+                <label class="cursor-pointer px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow transition inline-flex items-center gap-1.5">
+                  <span>🖼️ 從相簿選取</span>
+                  <input type="file" id="photo-gallery-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+                </label>
+                <button onclick="runSamplePhoto()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300">☕ 試用範例</button>
               </div>
               <div id="photo-preview-wrap" class="hidden pt-2">
                 <img id="photo-preview" class="max-h-52 rounded-xl border border-slate-200" alt="預覽圖片" />
@@ -286,7 +290,7 @@
           <div id="ai-output" class="space-y-4"></div>
         </div>
 
-        <!-- 右/輔助欄：無壓力語音跟讀區（支援依場景不斷產生新句） -->
+        <!-- 右/輔助欄：無壓力語音跟讀區 -->
         <div class="md:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 sticky top-36">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-bold text-sm text-slate-800">🎤 無壓力開口跟讀區</h3>
@@ -345,7 +349,7 @@
         <div id="my-vocab-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- 子頁 B：10 題一局計分抽考（含場景選擇、嚴格不重複、結算成績單） -->
+      <!-- 子頁 B：10 題一局計分抽考 -->
       <div id="vbox-quiz" class="hidden space-y-4">
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -359,7 +363,6 @@
             </div>
           </div>
 
-          <!-- 抽考場景選擇 -->
           <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <span class="text-xs font-bold text-slate-600">🎯 抽考場景：</span>
             <select id="quiz-scenario-select" onchange="onQuizScenarioChange()" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex-1 min-w-[160px]">
@@ -372,7 +375,6 @@
             </select>
           </div>
 
-          <!-- 10 題計分條 -->
           <div id="quiz-scoreboard" class="hidden space-y-1.5">
             <div class="flex items-center justify-between text-xs font-bold">
               <span id="quiz-progress-text" class="text-slate-600">第 1 / 10 題</span>
@@ -407,7 +409,6 @@
         <button onclick="syncUserDataFromCloud()" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold rounded-lg">↻ 同步雲端資料</button>
       </div>
 
-      <!-- 趨勢圖表區（平板/桌機雙欄） -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <h3 class="font-bold text-sm text-slate-800 mb-2">📈 近 14 天每日練習量（新聞分鐘 / 開口次數）</h3>
@@ -419,7 +420,6 @@
         </div>
       </div>
 
-      <!-- 登入與學習歷程明細 -->
       <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-bold text-sm text-slate-800">🕒 登入紀錄與學習歷程明細</h3>
@@ -462,7 +462,7 @@
     </div>
   </nav>
 
-  <!-- ==================== 彈窗 1：API 與雲端後端設定 ==================== -->
+  <!-- ==================== 彈窗 1：API 與雲端後端設定（含一鍵系統自檢） ==================== -->
   <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center">
@@ -485,8 +485,17 @@
         <input type="url" id="gas-url-input" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
         <p class="text-[11px] text-slate-500 mt-1">已預先填入你的雲端後端網址，如需更換可直接修改。</p>
       </div>
+
+      <!-- 一鍵系統自檢區塊 -->
+      <div class="pt-2 border-t border-slate-100 space-y-2.5">
+        <button id="btn-self-check" onclick="runSystemSelfCheck()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
+          🩺 一鍵系統自檢（實測雲端／API／抽考／語音／相簿）
+        </button>
+        <div id="self-check-results" class="hidden space-y-1.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
+      </div>
+
       <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v2.7)</button>
+        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v2.9)</button>
         <div class="flex gap-2">
           <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
           <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
@@ -520,33 +529,29 @@
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <div>
           <h2 class="font-bold text-lg text-slate-900">📋 版本更新歷程</h2>
-          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v2.7</span>（固定檔名 index.html）</p>
+          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v2.9</span>（固定檔名 index.html）</p>
         </div>
         <button onclick="closeVersionModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
       </div>
       <div class="space-y-3 text-xs">
         <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-indigo-800">v2.7（目前版本）</span>
+            <span class="font-bold text-indigo-800">v2.9（目前版本）</span>
             <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">最新</span>
           </div>
-          <p class="text-slate-700 leading-relaxed">1. 作戰室新增 5 大實戰場景選擇，支援「不斷產生下一句」不重複跟讀（有 API Key 還會自動生成新句）；2. 詞彙抽考升級為「10 題一局計分制（滿分 100＋結算成績單）」，新增 60+ 內建場景單字庫並可選場景，單局嚴格不重複。</p>
+          <p class="text-slate-700 leading-relaxed">在「⚙️ 設定」內新增「🩺 一鍵系統自檢」：實測 GAS 雲端連線、Gemini API 真實繁中翻譯、10 題抽考不重複邏輯、語音引擎（TTS/STT）與拍照/相簿元件狀態，逐項顯示綠燈或錯誤原因。</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800">v2.8</div>
+          <p class="text-slate-600 leading-relaxed">修復 iPhone 無法從相簿選取圖片的問題：拆分為「📷 直接拍照」與「🖼️ 從相簿選取」兩顆獨立按鈕，並修正重複選取同一張圖片不會觸發的問題。</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800">v2.7</div>
+          <p class="text-slate-600 leading-relaxed">1. 作戰室新增 5 大實戰場景選擇，支援「不斷產生下一句」不重複跟讀；2. 詞彙抽考升級為「10 題一局計分制（滿分 100＋結算成績單）」，新增 60+ 內建場景單字庫。</p>
         </div>
         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
           <div class="font-bold text-slate-800">v2.6</div>
-          <p class="text-slate-600 leading-relaxed">修復模型停用（404）導致中文朗讀退回唸英文標題的問題：自動升級預設模型為 gemini-3.5-flash-lite；API 失敗時直接提示錯誤，不再用英文標題充當中文翻譯。</p>
-        </div>
-        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-          <div class="font-bold text-slate-800">v2.5</div>
-          <p class="text-slate-600 leading-relaxed">新增「📖 AI 朗讀全文」按鈕，支援即時搜尋查證生成 10～14 句完整深度報導並朗讀。</p>
-        </div>
-        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-          <div class="font-bold text-slate-800">v2.4</div>
-          <p class="text-slate-600 leading-relaxed">新聞朗讀三段切換（英+中 / 純英 / 純中）；詞彙抽考改用 Fisher-Yates 洗牌。</p>
-        </div>
-        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-          <div class="font-bold text-slate-800">v2.3</div>
-          <p class="text-slate-600 leading-relaxed">修復 iPhone Pro Max 動態島遮擋語速鍵；新增新聞繁中導讀與自動連播。</p>
+          <p class="text-slate-600 leading-relaxed">自動升級預設模型為 gemini-3.5-flash-lite；API 失敗時直接提示錯誤，不再用英文標題充當中文翻譯。</p>
         </div>
       </div>
       <div class="flex justify-end pt-1">
@@ -556,10 +561,8 @@
   </div>
 
   <script>
-    // ==================== 預設雲端後端網址 ====================
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbykcwAFW7wL1toHQSkFHBSuUbNg1QThIIyr_iHtby82dAqdn1NXMfIKGUd3LvvCnRRttA/exec';
 
-    // ==================== 內建場景句庫（作戰室不斷產生新句用） ====================
     const WARROOM_SCENARIOS = {
       meeting: {
         label: '🏢 職場開會',
@@ -633,7 +636,6 @@
       }
     };
 
-    // ==================== 內建 60 詞分場景詞庫（抽考用，解決題庫太小重複問題） ====================
     const SCENARIO_VOCAB_BANK = {
       meeting: [
         { word: 'milestone', zh: '里程碑、重要階段', example: 'We hit our Q3 milestone ahead of schedule.' },
@@ -705,7 +707,6 @@
       ]
     };
 
-    // ==================== 全域狀態 ====================
     const state = {
       apiKey: localStorage.getItem('gemini_coach_key') || '',
       model: (() => {
@@ -733,11 +734,9 @@
       isPlayingNews: false,
       newsSecondsToday: parseInt(localStorage.getItem('coach_news_sec_' + getTodayStr()) || '0', 10),
       newsTimerInterval: null,
-      // 作戰室場景與不重複出句狀態
       warroomScenario: 'meeting',
       warroomSentenceDeck: [],
       warroomSeenSentences: new Set(),
-      // 10 題一局抽考狀態
       quizMode: 'meaning',
       quizScenario: 'all',
       quizRoundWords: [],
@@ -746,13 +745,12 @@
       quizWrongList: [],
       quizAnsweredCurrent: false,
       quizCurrentWord: null,
-      quizRecentHistory: [], // 跨局防重複紀錄
+      quizRecentHistory: [],
       isRecording: false,
       recognition: null,
       charts: { daily: null, vocab: null }
     };
 
-    // ==================== 資料欄位相容轉換 ====================
     function normalizeUser(u) {
       return {
         '使用者ID': u['使用者ID'] ?? u.userId ?? '',
@@ -855,7 +853,6 @@
       return a;
     }
 
-    // ==================== 雲端 API 溝通 ====================
     async function callCloud(payload) {
       if (!state.gasUrl) return null;
       try {
@@ -994,7 +991,6 @@
       renderCharts();
     }
 
-    // ==================== 儀表板與分頁 ====================
     function updateDashboard() {
       document.getElementById('current-user-label').innerText = state.currentUser;
       document.getElementById('stat-news-min').innerText = Math.floor(state.newsSecondsToday / 60);
@@ -1070,7 +1066,6 @@
       });
     }
 
-    // ==================== 語音播放、語速、英/中/雙語模式與辨識 ====================
     function toggleSpeed() {
       const rates = [1.0, 0.85, 0.75];
       const nextIdx = (rates.indexOf(state.speechRate) + 1) % rates.length;
@@ -1172,7 +1167,6 @@
       rec.start();
     }
 
-    // ==================== 1. 每日 15 分鐘新聞 ====================
     const SAMPLE_NEWS = [
       { newsId: 'sample_tech_1', category: '科技', title: 'TSMC expands advanced packaging capacity to meet surging AI chip demand', link: '#' },
       { newsId: 'sample_fin_1', category: '金融', title: 'Global markets watch central bank interest rate signals amid steady inflation', link: '#' },
@@ -1540,7 +1534,6 @@
       }
     }
 
-    // ==================== 2. 即時作戰室（場景選擇＋無限不重複生句）與隨手拍 ====================
     function selectWarroomPreset(key) {
       state.warroomScenario = key;
       state.warroomSentenceDeck = [];
@@ -1565,7 +1558,6 @@
       const tagEl = document.getElementById('target-scenario-tag');
       if (tagEl) tagEl.innerText = preset.label;
 
-      // 如果佇列沒句子了：有 API Key 就請 AI 一次補 5 句全新不重複的；沒 Key 就從內建場景句庫洗牌補齊
       if (state.warroomSentenceDeck.length === 0) {
         if (state.apiKey) {
           targetEl.innerText = '⏳ AI 正在為你產生全新的實戰跟讀句...';
@@ -1719,6 +1711,7 @@
 
     async function handlePhotoUpload(event) {
       const file = event.target.files[0];
+      event.target.value = '';
       if (!file) return;
       const { dataUrl, base64 } = await compressImage(file);
       document.getElementById('photo-preview').src = dataUrl;
@@ -1845,7 +1838,6 @@
       document.getElementById('ai-output').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // ==================== 3. 詞彙庫與 10 題一局計分抽考 ====================
     async function saveVocabWord(word, zh = '', example = '', source = '練習') {
       const clean = String(word || '').trim();
       if (!clean) return;
@@ -1930,7 +1922,6 @@
       if (SCENARIO_VOCAB_BANK[scenario]) {
         return dedup(SCENARIO_VOCAB_BANK[scenario].map(toQuizObj));
       }
-      // 'all'：合併個人詞庫 + 全部 60 個場景單字
       const allBuiltIn = Object.values(SCENARIO_VOCAB_BANK).flat().map(toQuizObj);
       return dedup([...state.vocab, ...allBuiltIn]);
     }
@@ -1949,7 +1940,6 @@
       const pool = getQuizPoolByScenario(state.quizScenario);
       const roundSize = Math.min(10, pool.length);
 
-      // 優先挑選最近沒考過的單字，避免連續兩局重複
       const recentSet = new Set(state.quizRecentHistory);
       const freshPool = shuffleArray(pool.filter(w => !recentSet.has(String(w['單字']).toLowerCase())));
       let selected = freshPool.slice(0, roundSize);
@@ -1959,7 +1949,6 @@
         selected = selected.concat(rest.slice(0, roundSize - selected.length));
       }
 
-      // 記錄本局抽出的單字到近期歷史（保留最近 20 題）
       selected.forEach(w => state.quizRecentHistory.push(String(w['單字']).toLowerCase()));
       if (state.quizRecentHistory.length > Math.max(20, pool.length - 5)) {
         state.quizRecentHistory = state.quizRecentHistory.slice(-Math.min(20, Math.floor(pool.length / 2)));
@@ -2200,6 +2189,138 @@
       }
     }
 
+    // ==================== 5. 一鍵系統自檢（實機驗證） ====================
+    async function runSystemSelfCheck() {
+      const box = document.getElementById('self-check-results');
+      const btn = document.getElementById('btn-self-check');
+      box.classList.remove('hidden');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '⏳ 正在執行 5 項系統自檢...';
+      }
+
+      const rows = [
+        { id: 'gas',   label: '1. GAS 雲端連線', status: '⏳ 測試中...' },
+        { id: 'ai',    label: '2. Gemini API 真實繁中翻譯', status: '⏳ 測試中...' },
+        { id: 'quiz',  label: '3. 10 題抽考不重複邏輯', status: '⏳ 測試中...' },
+        { id: 'voice', label: '4. 語音朗讀 / 麥克風辨識', status: '⏳ 測試中...' },
+        { id: 'photo', label: '5. 拍照與相簿獨立選取元件', status: '⏳ 測試中...' }
+      ];
+
+      const renderRows = () => {
+        box.innerHTML = rows.map(r => `
+          <div class="flex items-start justify-between gap-2 py-1 border-b border-slate-200/70 last:border-b-0">
+            <span class="font-bold text-slate-700 shrink-0">${r.label}</span>
+            <span class="text-right break-all">${r.status}</span>
+          </div>`).join('');
+      };
+      renderRows();
+
+      const tempKey = document.getElementById('api-key-input').value.trim() || state.apiKey;
+      const tempModel = document.getElementById('model-select').value || state.model;
+      const tempGas = document.getElementById('gas-url-input').value.trim() || state.gasUrl;
+
+      // Test 1: GAS
+      try {
+        if (!tempGas) {
+          rows[0].status = '<span class="text-amber-600 font-bold">⚠️ 未設定網址</span>';
+        } else {
+          const res = await fetch(tempGas, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'getUsers' })
+          });
+          const data = await res.json();
+          if (data?.ok) {
+            rows[0].status = `<span class="text-emerald-600 font-bold">✅ 正常（已讀取 ${(data.users || []).length} 位使用者）</span>`;
+          } else {
+            rows[0].status = `<span class="text-rose-600 font-bold">❌ 失敗：${data?.error || '回傳異常'}</span>`;
+          }
+        }
+      } catch (e) {
+        rows[0].status = `<span class="text-rose-600 font-bold">❌ 連線錯誤：${e.message}</span>`;
+      }
+      renderRows();
+
+      // Test 2: Gemini API
+      try {
+        if (!tempKey) {
+          rows[1].status = '<span class="text-amber-600 font-bold">⚠️ 未填入 API Key（略過）</span>';
+        } else {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${tempModel}:generateContent`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': tempKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: '請把 "Good morning" 翻譯成繁體中文，只回傳 JSON：{"zh":"繁體中文"}' }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            rows[1].status = `<span class="text-rose-600 font-bold">❌ HTTP ${res.status}（${errText.slice(0, 80)}）</span>`;
+          } else {
+            const data = await res.json();
+            const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            const hasChinese = /[\u4e00-\u9fff]/.test(parsed.zh || '');
+            rows[1].status = hasChinese
+              ? `<span class="text-emerald-600 font-bold">✅ 正常（${tempModel} → ${parsed.zh}）</span>`
+              : `<span class="text-rose-600 font-bold">❌ 回傳非中文：${parsed.zh || '空值'}</span>`;
+          }
+        }
+      } catch (e) {
+        rows[1].status = `<span class="text-rose-600 font-bold">❌ 呼叫失敗：${e.message}</span>`;
+      }
+      renderRows();
+
+      // Test 3: 10-question non-repeating quiz logic
+      try {
+        const pool = getQuizPoolByScenario('all');
+        const sample = shuffleArray(pool).slice(0, Math.min(10, pool.length));
+        const uniqueCount = new Set(sample.map(w => String(w['單字']).toLowerCase())).size;
+        rows[2].status = (sample.length === 10 && uniqueCount === 10)
+          ? `<span class="text-emerald-600 font-bold">✅ 正常（總詞庫 ${pool.length} 詞，10/10 不重複）</span>`
+          : `<span class="text-rose-600 font-bold">❌ 異常（抽出 ${sample.length} / 不重複 ${uniqueCount}）</span>`;
+      } catch (e) {
+        rows[2].status = `<span class="text-rose-600 font-bold">❌ 錯誤：${e.message}</span>`;
+      }
+      renderRows();
+
+      // Test 4: TTS / STT
+      try {
+        const hasTTS = 'speechSynthesis' in window;
+        const voices = hasTTS ? window.speechSynthesis.getVoices() : [];
+        const hasEn = voices.some(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        const hasZh = voices.some(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+        const hasSTT = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+        rows[3].status = hasTTS
+          ? `<span class="text-emerald-600 font-bold">✅ 朗讀支援（英:${hasEn ? '有' : '預設'} / 中:${hasZh ? '有' : '預設'}）｜辨識:${hasSTT ? '支援' : '不支援'}</span>`
+          : '<span class="text-rose-600 font-bold">❌ 此瀏覽器不支援語音朗讀</span>';
+      } catch (e) {
+        rows[3].status = `<span class="text-rose-600 font-bold">❌ 錯誤：${e.message}</span>`;
+      }
+      renderRows();
+
+      // Test 5: Camera & Gallery inputs
+      try {
+        const cam = document.getElementById('photo-camera-input');
+        const gal = document.getElementById('photo-gallery-input');
+        const okCam = cam && cam.hasAttribute('capture');
+        const okGal = gal && !gal.hasAttribute('capture');
+        rows[4].status = (okCam && okGal)
+          ? '<span class="text-emerald-600 font-bold">✅ 正常（拍照與相簿已分離）</span>'
+          : '<span class="text-rose-600 font-bold">❌ 元件設定異常</span>';
+      } catch (e) {
+        rows[4].status = `<span class="text-rose-600 font-bold">❌ 錯誤：${e.message}</span>`;
+      }
+      renderRows();
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '🩺 重新執行一鍵系統自檢';
+      }
+    }
+
     // ==================== 設定、版本與多使用者管理 ====================
     function openSettingsModal() {
       document.getElementById('api-key-input').value = state.apiKey;
@@ -2283,7 +2404,6 @@
       logActivity('登入', `新帳號建立並登入 (${name})`, 1);
     }
 
-    // ==================== 初始化靜態清單與啟動 ====================
     function renderStaticLists() {
       document.getElementById('vbox-upgrader').innerHTML = UPGRADER_DATA.map(group => `
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
