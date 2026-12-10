@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>AI 英文口說教練 v2.4｜雲端全能作戰室</title>
+  <title>AI 英文口說教練 v2.5｜雲端全能作戰室</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -47,7 +47,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-bold text-base sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
             <button onclick="openVersionModal()" title="點擊查看版本更新紀錄" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition shrink-0">
-              <span>v2.4</span>
+              <span>v2.5</span>
               <span class="text-[9px] opacity-75">ⓘ</span>
             </button>
           </div>
@@ -147,17 +147,23 @@
         <div class="md:col-span-7 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span id="active-news-cat" class="text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">尚未選取新聞</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="active-news-cat" class="text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">尚未選取新聞</span>
+                <span id="active-news-mode-badge" class="hidden text-[11px] font-bold px-2 py-0.5 bg-violet-100 text-violet-700 rounded">📖 深度全文模式</span>
+              </div>
               <h3 id="active-news-title" class="font-bold text-base text-slate-900 mt-1.5">請從清單選擇一則新聞，或點「下一則」自動開始</h3>
             </div>
             <a id="active-news-link" href="#" target="_blank" rel="noopener" class="hidden shrink-0 text-xs text-indigo-600 hover:underline font-bold">原文 ↗</a>
           </div>
 
-          <!-- 播放控制列（內建語速鍵、英/中/雙語朗讀切換、自動連播） -->
+          <!-- 播放控制列（內建語速鍵、英/中/雙語朗讀切換、AI 深度全文朗讀、自動連播） -->
           <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-news-play" onclick="togglePlayNews()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
-                ▶️ 播放全文
+                ▶️ 播放摘要
+              </button>
+              <button id="btn-news-fullread" onclick="readFullNewsWithAI()" class="hidden px-3.5 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
+                📖 AI 朗讀全文
               </button>
               <button onclick="repeatCurrentSentence()" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition">
                 🔁 重覆這句
@@ -431,7 +437,7 @@
         <p class="text-[11px] text-slate-500 mt-1">已預先填入你的雲端後端網址，如需更換可直接修改。</p>
       </div>
       <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v2.4)</button>
+        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v2.5)</button>
         <div class="flex gap-2">
           <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
           <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
@@ -465,17 +471,21 @@
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <div>
           <h2 class="font-bold text-lg text-slate-900">📋 版本更新歷程</h2>
-          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v2.4</span>（固定檔名 index.html）</p>
+          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v2.5</span>（固定檔名 index.html）</p>
         </div>
         <button onclick="closeVersionModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
       </div>
       <div class="space-y-3 text-xs">
         <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-indigo-800">v2.4（目前版本）</span>
+            <span class="font-bold text-indigo-800">v2.5（目前版本）</span>
             <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">最新</span>
           </div>
-          <p class="text-slate-700 leading-relaxed">1. 新聞朗讀升級為三段切換（英+中雙語 / 純英文 / 純中文）；2. 詞彙隨堂抽考改為 Fisher-Yates 全詞庫洗牌不重複機制，整輪抽完才會重新洗牌，徹底解決重複出題問題。</p>
+          <p class="text-slate-700 leading-relaxed">已設定 Gemini API Key 時，新聞播放器自動顯示「📖 AI 朗讀全文」按鈕：一鍵透過即時搜尋查證新聞細節並生成 10～14 句完整深度報導（含起因、細節、影響與結語），直接照你選的語言模式全文朗讀。</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800">v2.4</div>
+          <p class="text-slate-600 leading-relaxed">1. 新聞朗讀升級為三段切換（英+中雙語 / 純英文 / 純中文）；2. 詞彙隨堂抽考改為 Fisher-Yates 全詞庫洗牌不重複機制，整輪抽完才會重新洗牌，徹底解決重複出題問題。</p>
         </div>
         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
           <div class="font-bold text-slate-800">v2.3</div>
@@ -672,6 +682,45 @@
       return JSON.parse(raw);
     }
 
+    async function callGeminiWithSearch(promptText) {
+      if (!state.apiKey) return null;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
+      const extractJson = (rawText) => {
+        const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start >= 0 && end > start) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        return JSON.parse(cleaned);
+      };
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            tools: [{ google_search: {} }]
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const parts = data.candidates?.[0]?.content?.parts || [];
+          const raw = parts.map(p => p.text || '').join('\n');
+          const parsed = extractJson(raw);
+          if (parsed && Array.isArray(parsed.sentences) && parsed.sentences.length) {
+            return { ...parsed, grounded: true };
+          }
+        }
+      } catch (err) {
+        console.warn('Search-grounded Gemini fallback:', err);
+      }
+
+      const fallbackData = await callGemini(promptText);
+      return fallbackData ? { ...fallbackData, grounded: false } : null;
+    }
+
     async function logActivity(actionType, summary, value = 1) {
       const entry = {
         '使用者ID': state.currentUser,
@@ -752,13 +801,17 @@
       document.getElementById('stat-accuracy').innerText = acc;
 
       const apiBadge = document.getElementById('api-status-badge');
+      const fullReadBtn = document.getElementById('btn-news-fullread');
       if (state.apiKey) {
         apiBadge.innerText = '● ' + state.model;
         apiBadge.className = 'text-emerald-600 font-bold';
+        if (fullReadBtn) fullReadBtn.classList.remove('hidden');
       } else {
         apiBadge.innerText = '● 體驗模式';
         apiBadge.className = 'text-amber-600 font-medium';
+        if (fullReadBtn) fullReadBtn.classList.add('hidden');
       }
+
       const cloudBadge = document.getElementById('cloud-status-badge');
       if (!state.gasUrl) {
         cloudBadge.innerText = '☁️ 本機模式';
@@ -975,6 +1028,7 @@
       renderNewsQueue();
       const item = state.newsQueue[idx];
       document.getElementById('active-news-cat').innerText = item.category;
+      document.getElementById('active-news-mode-badge').classList.add('hidden');
       document.getElementById('active-news-title').innerText = item.title;
       const linkEl = document.getElementById('active-news-link');
       if (item.link && item.link !== '#') {
@@ -1034,6 +1088,84 @@
       playNewsFrom(0);
     }
 
+    async function readFullNewsWithAI() {
+      if (!state.apiKey) {
+        return alert('請先點右上角「⚙️ 設定」輸入 Gemini API Key，才能啟用 AI 朗讀全文功能！');
+      }
+      if (state.activeNewsIndex < 0) {
+        if (state.newsQueue.length > 0) {
+          state.activeNewsIndex = 0;
+          renderNewsQueue();
+        } else {
+          await loadNewsList(true);
+          if (!state.newsQueue.length) return;
+          state.activeNewsIndex = 0;
+          renderNewsQueue();
+        }
+      }
+
+      stopPlayNews();
+      const item = state.newsQueue[state.activeNewsIndex];
+      document.getElementById('active-news-cat').innerText = item.category;
+      document.getElementById('active-news-title').innerText = item.title;
+      const linkEl = document.getElementById('active-news-link');
+      if (item.link && item.link !== '#') {
+        linkEl.href = item.link;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.classList.add('hidden');
+      }
+
+      const modeBadge = document.getElementById('active-news-mode-badge');
+      modeBadge.innerText = '⏳ AI 整理全文中...';
+      modeBadge.classList.remove('hidden');
+
+      const subBox = document.getElementById('news-subtitles');
+      subBox.innerHTML = '<div class="text-xs text-violet-700 font-bold py-8 text-center">📖 AI 正在查證新聞細節並生成完整深度全文（約 10～14 句），完成後立即開始朗讀...</div>';
+      document.getElementById('news-vocab-box').classList.add('hidden');
+      document.getElementById('news-context-box').classList.add('hidden');
+
+      const fullPrompt = `你是一位資深財經科技新聞主播兼英文教練。請針對這則新聞標題：「${item.title}」（分類：${item.category}），查證並撰寫一篇「完整深度新聞全文播報稿」：
+1. context：用繁體中文寫 2～3 句白話導讀，講清楚這則新聞的完整背景與核心重點。
+2. sentences：撰寫 10 到 14 句結構完整的英文深度報導（依序涵蓋：事件背景、具體細節與關鍵數據、各方觀點或回應、對產業/市場的影響、後續觀察重點）。每句英文保持清晰自然好朗讀，並附上精準的繁體中文翻譯。
+3. vocab：挑出 6 個本篇最值得學的核心單字或片語。
+請只回傳純 JSON（不要其他多餘說明文字）：
+{"context":"繁體中文導讀","sentences":[{"en":"英文句子","zh":"繁體中文翻譯"}],"vocab":[{"word":"單字","zh":"中文解釋","example":"簡短英文例句"}]}`;
+
+      let scriptData = null;
+      try {
+        scriptData = await callGeminiWithSearch(fullPrompt);
+      } catch (err) {
+        modeBadge.classList.add('hidden');
+        subBox.innerHTML = `<div class="text-xs text-rose-600 font-bold py-6 text-center">❌ 全文生成失敗：${err.message}</div>`;
+        return;
+      }
+
+      if (!scriptData || !scriptData.sentences?.length) {
+        modeBadge.classList.add('hidden');
+        subBox.innerHTML = '<div class="text-xs text-rose-600 font-bold py-6 text-center">❌ 無法取得全文內容，請稍後再試或改點「播放摘要」。</div>';
+        return;
+      }
+
+      modeBadge.innerText = scriptData.grounded
+        ? `📖 AI 查證深度全文（共 ${scriptData.sentences.length} 句）`
+        : `📖 AI 深度全文（共 ${scriptData.sentences.length} 句）`;
+      modeBadge.classList.remove('hidden');
+
+      if (scriptData.context) {
+        document.getElementById('news-context-text').innerText = scriptData.context;
+        document.getElementById('news-context-box').classList.remove('hidden');
+      }
+
+      state.activeSentences = scriptData.sentences;
+      state.currentSentenceIdx = 0;
+      renderNewsSubtitles();
+      renderNewsVocab(scriptData.vocab || []);
+
+      markNewsAsSeen(item);
+      playNewsFrom(0);
+    }
+
     function renderNewsSubtitles() {
       const subBox = document.getElementById('news-subtitles');
       subBox.innerHTML = state.activeSentences.map((s, i) => `
@@ -1066,7 +1198,7 @@
       if (idx >= state.activeSentences.length) {
         stopPlayNews();
         const item = state.newsQueue[state.activeNewsIndex];
-        if (item) logActivity('新聞', '聽完：' + item.title.slice(0, 45), 2);
+        if (item) logActivity('新聞', '聽完：' + item.title.slice(0, 45), state.activeSentences.length >= 10 ? 4 : 2);
         if (state.autoNextNews && state.activeNewsIndex + 1 < state.newsQueue.length) {
           setTimeout(() => nextNewsArticle(), 1200);
         }
@@ -1134,7 +1266,7 @@
       window.speechSynthesis.cancel();
       stopNewsTimer();
       const btn = document.getElementById('btn-news-play');
-      if (btn) btn.innerText = '▶️ 播放全文';
+      if (btn) btn.innerText = '▶️ 播放摘要';
     }
 
     function repeatCurrentSentence() {
