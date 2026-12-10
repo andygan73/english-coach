@@ -2102,26 +2102,125 @@
  }
  }
 
- async function loadNewsList(force = false) {
+ const EXTRA_SAMPLE_NEWS = [
+ { newsId: 'sample_tech_2', category: '科技', title: 'AI edge inference accelerates on-device assistants across smartphones and PCs', link: '#' },
+ { newsId: 'sample_tech_3', category: '科技', title: 'High-bandwidth memory supply tightens as data centers scale next-gen clusters', link: '#' },
+ { newsId: 'sample_fin_2', category: '金融', title: 'Bond yields fluctuate as investors weigh economic growth and rate cut timing', link: '#' },
+ { newsId: 'sample_fin_3', category: '金融', title: 'Asian equity inflows pick up on semiconductor earnings and export resilience', link: '#' },
+ { newsId: 'sample_tw_2', category: '台灣時事', title: 'Hsinchu tech corridor expands talent and supply chain collaboration for AI hardware', link: '#' },
+ { newsId: 'sample_tw_3', category: '台灣時事', title: 'Taiwan outbound travel demand climbs ahead of winter and spring holiday peaks', link: '#' }
+];
+
+const ROLLING_NEWS_TEMPLATES = {
+ '科技': [
+ 'Foundries ramp up 2nm and CoWoS capacity to support next-generation AI accelerators',
+ 'Enterprise cloud teams optimize inference latency and memory bandwidth on edge nodes',
+ 'Semiconductor equipment makers report strong backlog growth across Asia fab expansions',
+ 'Developer tools integrate automated regression debugging for faster firmware releases',
+ 'Smart hardware vendors roll out low-power neural engines for real-time voice translation',
+ 'Data center operators rethink power efficiency and liquid cooling for high-density racks'
+ ],
+ '金融': [
+ 'Global equity markets react to central bank rate guidance and inflation data releases',
+ 'Institutional investors rebalance portfolios across semiconductor and defensive dividend assets',
+ 'Cross-border payment networks expand instant settlement rails for regional trade',
+ 'Treasury yields shift as traders price in quarterly earnings and fiscal policy signals',
+ 'Foreign capital flows into Asian tech markets on AI server supply chain momentum',
+ 'Corporate treasuries manage FX volatility ahead of upcoming global trade reports'
+ ],
+ '台灣時事': [
+ 'Hsinchu and Tainan chip clusters accelerate advanced packaging and supply chain upgrades',
+ 'Taiwan export orders show steady momentum from high-performance computing demand',
+ 'Weekend mountain camping and eco-tourism draw families across northern and central Taiwan',
+ 'Local retail and digital payment platforms expand rewards for holiday travel seasons',
+ 'Smart manufacturing initiatives help Taiwanese suppliers streamline quality inspection',
+ 'Cross-regional transport and high-speed rail corridors support brisk weekend family trips'
+ ]
+};
+
+function buildRolledNewsItems(topicsStr, count = 6) {
+ const topics = String(topicsStr || '科技|金融|台灣時事')
+ .split('|')
+ .map(t => t.trim())
+ .filter(Boolean);
+ const poolTopics = topics.length ? topics : ['科技', '金融', '台灣時事'];
+ const items = [];
+ const stamp = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+ for (let i = 0; i < count; i++) {
+ const cat = poolTopics[Math.floor(Math.random() * poolTopics.length)];
+ const templates = ROLLING_NEWS_TEMPLATES[cat] || ROLLING_NEWS_TEMPLATES['科技'];
+ const baseTitle = templates[Math.floor(Math.random() * templates.length)];
+ const randTag = Math.floor(100 + Math.random() * 900);
+ items.push({
+ newsId: `roll_${stamp}_${i}_${randTag}`,
+ category: cat,
+ title: `${baseTitle} (#${randTag})`,
+ link: '#'
+ });
+ }
+ return items;
+}
+
+async function loadNewsList(force = false) {
  const box = document.getElementById('news-list-container');
- box.innerHTML = '<div class="text-xs text-indigo-600 font-bold py-6 text-center">⏳ 正在從雲端抓取最新未讀新聞...</div>';
+ box.innerHTML = '<div class="text-xs text-indigo-600 font-bold py-6 text-center">⏳ 正在滾出最新新聞...</div>';
  const topics = document.getElementById('news-topic-filter').value;
- const seenLocal = new Set(state.newsHistory.map(h => String(h['新聞ID'])));
+ const allowedTopics = new Set(String(topics || '').split('|').map(t => t.trim()).filter(Boolean));
 
  let items = [];
  if (state.gasUrl) {
- const res = await callCloud({ action: 'getNews', userId: state.currentUser, topics });
- if (res?.ok && res.items?.length) items = res.items;
+ const res = await callCloud({
+ action: 'getNews',
+ userId: state.currentUser,
+ topics,
+ refresh: Boolean(force),
+ nonce: Date.now() + '_' + Math.random().toString(36).slice(2, 6)
+ });
+ if (res?.ok && Array.isArray(res.items) && res.items.length) {
+ items = res.items;
  }
- if (!items.length) {
- items = SAMPLE_NEWS.filter(n => !seenLocal.has(n.newsId));
- if (!items.length) items = SAMPLE_NEWS;
- }
- state.newsQueue = items;
- renderNewsQueue();
  }
 
- function renderNewsQueue() {
+ if (force && state.apiKey) {
+ try {
+ const cefr = state.userProfile?.cefr || 'B1';
+ const randSeed = Math.floor(1000 + Math.random() * 9000);
+ const prompt = `你是英文新聞編輯（隨機批次 #${randSeed}）。請針對主題「${topics}」（適合 CEFR ${cefr} 學習者）提供 4 則最新、多元的英文新聞標題與分類。
+請只回傳 JSON：{"items":[{"newsId":"ai_roll_${randSeed}_1","category":"科技或金融或台灣時事","title":"英文新聞標題","link":"#"}]}`;
+ const aiNews = await callGeminiWithSearch(prompt);
+ if (Array.isArray(aiNews?.items) && aiNews.items.length) {
+ items = [...aiNews.items, ...items];
+ }
+ } catch (err) {
+ console.warn('AI rolling news fallback:', err);
+ }
+ }
+
+ if (!items.length) {
+ const basePool = [...SAMPLE_NEWS, ...EXTRA_SAMPLE_NEWS].filter(
+ n => !allowedTopics.size || allowedTopics.has(n.category)
+ );
+ const rolled = buildRolledNewsItems(topics, 4);
+ items = shuffleArray([...rolled, ...basePool]);
+ } else {
+ items = shuffleArray(items);
+ }
+
+ state.newsQueue = items.map((raw, idx) => ({
+ newsId: String(raw.newsId || raw['新聞ID'] || '').trim() || ('news_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+ category: String(raw.category || raw['分類'] || '科技').trim(),
+ title: String(raw.title || raw['標題'] || '').trim(),
+ link: String(raw.link || raw['連結'] || '#').trim() || '#'
+ })).filter(n => n.title);
+
+ if (force) {
+ state.activeNewsIndex = -1;
+ }
+ renderNewsQueue();
+}
+
+function renderNewsQueue() {
  const box = document.getElementById('news-list-container');
  document.getElementById('news-queue-count').innerText = state.newsQueue.length + ' 則';
  if (!state.newsQueue.length) {
