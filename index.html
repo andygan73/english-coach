@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>AI 英文口說教練 v3.1｜家庭分級全能作戰室</title>
+  <title>AI 英文口說教練 v3.2｜家庭分級全能作戰室</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -47,7 +47,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-bold text-sm sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
             <button onclick="openVersionModal()" title="點擊查看版本更新紀錄" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition shrink-0">
-              <span>v3.1</span>
+              <span>v3.2</span>
               <span class="text-[9px] opacity-75">ⓘ</span>
             </button>
           </div>
@@ -83,7 +83,7 @@
       </div>
     </div>
 
-    <!-- 頂部核心指標條（手機單行不擠壓、不截斷） -->
+    <!-- 頂部核心指標條 -->
     <div class="bg-slate-900 text-white py-2 px-3">
       <div class="max-w-6xl mx-auto grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
         <div class="bg-slate-800/90 rounded-lg py-1.5 px-1 min-w-0">
@@ -204,20 +204,63 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 2：即時作戰室 ＋ 隨手拍圖庫 ==================== -->
+    <!-- ==================== 分頁 2：即時作戰室（含即時翻譯＋場景速成＋多語氣翻譯＋隨手拍） ==================== -->
     <section id="panel-warroom" class="hidden space-y-4 sm:space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
-          <button onclick="switchMode('scenario')" id="mode-scenario" class="px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 text-white whitespace-nowrap">🚀 行前速成</button>
-          <button onclick="switchMode('translate')" id="mode-translate" class="px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">💬 多語氣翻譯</button>
-          <button onclick="switchMode('photo')" id="mode-photo" class="px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">📷 隨手拍圖庫</button>
+        <div class="grid grid-cols-4 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
+          <button onclick="switchMode('live')" id="mode-live" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 text-white whitespace-nowrap">⚡ 即時翻譯</button>
+          <button onclick="switchMode('scenario')" id="mode-scenario" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">🚀 行前速成</button>
+          <button onclick="switchMode('translate')" id="mode-translate" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">💬 多語氣</button>
+          <button onclick="switchMode('photo')" id="mode-photo" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">📷 隨手拍</button>
         </div>
         <span id="warroom-level-badge" class="text-[11px] font-bold px-2.5 py-1 bg-violet-100 text-violet-700 rounded-full">🎯 依程度出句：B1 進階</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
         <div class="md:col-span-7 space-y-4">
-          <div id="box-scenario" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <!-- 模式 0：⚡ 即時雙向翻譯（中⇄英，打字/語音停頓 0.65s 自動翻＋自動朗讀） -->
+          <div id="box-live" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-700">⚡ 即時雙向翻譯：</span>
+                <button onclick="toggleLiveDirection()" id="btn-live-dir" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition">
+                  🇹🇼 中文 → 🇺🇸 英文
+                </button>
+              </div>
+              <button onclick="toggleLiveAutoSpeak()" id="btn-live-speak" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition">
+                🔊 自動朗讀：開
+              </button>
+            </div>
+            <textarea id="live-input" rows="2" oninput="scheduleLiveTranslate()" class="w-full p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="輸入中文或按麥克風說話，停頓 0.65 秒自動翻成英文..."></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="live-mic-btn" onclick="toggleSpeechRecognition('live')" class="px-3 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                  🎙️ 語音輸入
+                </button>
+                <button onclick="clearLiveTranslate()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl border border-slate-300 transition">
+                  清除
+                </button>
+              </div>
+              <button onclick="runLiveTranslateNow()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition">
+                ⚡ 立即翻譯
+              </button>
+            </div>
+            <div id="live-result-card" class="hidden p-3.5 bg-indigo-50/60 border border-indigo-200 rounded-xl space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="live-status-text" class="text-[11px] font-bold text-indigo-700">即時譯文</span>
+                <div class="flex items-center gap-2.5">
+                  <button onclick="speakLiveTranslation()" class="text-xs font-bold text-slate-700 hover:underline">🔊 朗讀</button>
+                  <button onclick="sendLiveToPractice()" class="text-xs font-bold text-indigo-600 hover:underline">🎯 跟讀</button>
+                  <button onclick="copyLiveTranslation()" class="text-xs font-bold text-emerald-700 hover:underline">📋 複製</button>
+                </div>
+              </div>
+              <div id="live-output-text" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed select-text"></div>
+              <div id="live-note-text" class="text-xs text-slate-500"></div>
+            </div>
+          </div>
+
+          <!-- 模式 A：場景速成 -->
+          <div id="box-scenario" class="hidden bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <div class="space-y-2">
               <div class="text-xs font-bold text-slate-500">🎯 快速選擇實戰場景（全家人適用，選完可不斷產生新句）：</div>
               <div id="warroom-scenario-chips" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
@@ -241,6 +284,7 @@
             </div>
           </div>
 
+          <!-- 模式 B：智慧多語氣翻譯 -->
           <div id="box-translate" class="hidden bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <label class="block text-xs sm:text-sm font-bold text-slate-700">輸入想說的中文（支援中英夾雜）：</label>
             <textarea id="translate-input" rows="2" class="w-full p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="例如：這個 issue 我們還在找 bottleneck，有進度馬上 update 給你"></textarea>
@@ -250,6 +294,7 @@
             </div>
           </div>
 
+          <!-- 模式 C：拍照情境翻譯 ＋ 雲端歸檔 -->
           <div id="box-photo" class="hidden space-y-4">
             <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
               <label class="block text-xs sm:text-sm font-bold text-slate-700">隨手拍菜單、白板或從相簿選圖（自動壓縮存雲端）：</label>
@@ -295,7 +340,7 @@
           <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
             <div class="flex items-center justify-between">
               <span class="text-[11px] text-slate-500">目標練習句：</span>
-              <span id="target-scenario-tag" class="text-[10px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">🏢 職場開會</span>
+              <span id="target-scenario-tag" class="text-[10px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">⚡ 即時翻譯</span>
             </div>
             <div id="target-sentence" class="font-bold text-indigo-700 text-sm sm:text-base leading-relaxed">We are currently isolating the root cause and will keep you posted.</div>
             <div id="target-sentence-zh" class="text-xs text-slate-500">我們目前正在釐清根本原因，有進度會隨時同步給你。</div>
@@ -322,7 +367,6 @@
 
     <!-- ==================== 分頁 3：詞彙庫、10題一局計分抽考 ==================== -->
     <section id="panel-vocab" class="hidden space-y-4">
-      <!-- 2x2 對稱網格子分頁列（手機/平板/桌機皆整齊不零散） -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button onclick="switchVocabSub('myvocab')" id="vsub-myvocab" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition text-center truncate">📖 我的詞彙庫 (<span id="vocab-badge-count">0</span>)</button>
         <button onclick="switchVocabSub('quiz')" id="vsub-quiz" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">📝 10題計分抽考</button>
@@ -503,7 +547,7 @@
     </div>
   </nav>
 
-  <!-- ==================== 彈窗 1：API 與雲端後端設定（含一鍵系統自檢） ==================== -->
+  <!-- ==================== 彈窗 1：API 與雲端後端設定 ==================== -->
   <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center">
@@ -535,7 +579,7 @@
       </div>
 
       <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v3.1)</button>
+        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v3.2)</button>
         <div class="flex gap-2">
           <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
           <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
@@ -570,17 +614,21 @@
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <div>
           <h2 class="font-bold text-lg text-slate-900">📋 版本更新歷程</h2>
-          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v3.1</span>（家庭分級專業版）</p>
+          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v3.2</span>（家庭分級專業版）</p>
         </div>
         <button onclick="closeVersionModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
       </div>
       <div class="space-y-3 text-xs">
         <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-indigo-800">v3.1（目前版本）</span>
-            <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">排版優化</span>
+            <span class="font-bold text-indigo-800">v3.2（目前版本）</span>
+            <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">即時翻譯</span>
           </div>
-          <p class="text-slate-700 leading-relaxed">優化手機端排版：詞彙分頁 4 個按鈕改為整齊 2×2 對稱網格、新增單字欄位直向自適應不擠壓、頂部 4 格數據列單行不截斷，並修補程度測驗口說題防重複計分與略過重加權。</p>
+          <p class="text-slate-700 leading-relaxed">作戰室新增「⚡ 即時翻譯」子模式：支援中英雙向切換、打字/語音停頓自動翻譯、自動朗讀譯文、送入跟讀區與一鍵複製。</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-800">v3.1</div>
+          <p class="text-slate-600 leading-relaxed">優化手機端排版：詞彙分頁 4 個按鈕改為整齊 2×2 對稱網格、新增單字欄位直向自適應不擠壓、頂部 4 格數據列單行不截斷，並修補程度測驗口說題防重複計分與略過重加權。</p>
         </div>
         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
           <div class="font-bold text-slate-800">v3.0</div>
@@ -895,6 +943,14 @@
       ]
     };
 
+    const liveState = {
+      direction: 'zh2en',
+      autoSpeak: true,
+      debounceTimer: null,
+      lastTranslatedText: '',
+      lastSourceText: ''
+    };
+
     const state = {
       apiKey: localStorage.getItem('gemini_coach_key') || '',
       model: (() => {
@@ -949,6 +1005,116 @@
       recognition: null,
       charts: { daily: null, vocab: null }
     };
+
+    function toggleLiveDirection() {
+      liveState.direction = liveState.direction === 'zh2en' ? 'en2zh' : 'zh2en';
+      const btn = document.getElementById('btn-live-dir');
+      const inp = document.getElementById('live-input');
+      if (btn) {
+        btn.innerText = liveState.direction === 'zh2en' ? '🇹🇼 中文 → 🇺🇸 英文' : '🇺🇸 英文 → 🇹🇼 中文';
+      }
+      if (inp) {
+        inp.placeholder = liveState.direction === 'zh2en'
+          ? '輸入中文或按麥克風說話，停頓 0.65 秒自動翻成英文...'
+          : '輸入英文或按麥克風說話，停頓 0.65 秒自動翻成繁體中文...';
+      }
+      if (inp && inp.value.trim()) runLiveTranslateNow();
+    }
+
+    function toggleLiveAutoSpeak() {
+      liveState.autoSpeak = !liveState.autoSpeak;
+      const btn = document.getElementById('btn-live-speak');
+      if (btn) {
+        btn.innerText = liveState.autoSpeak ? '🔊 自動朗讀：開' : '🔇 自動朗讀：關';
+        btn.className = liveState.autoSpeak
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 border border-slate-300 transition';
+      }
+    }
+
+    function clearLiveTranslate() {
+      if (liveState.debounceTimer) clearTimeout(liveState.debounceTimer);
+      document.getElementById('live-input').value = '';
+      document.getElementById('live-result-card').classList.add('hidden');
+      liveState.lastTranslatedText = '';
+      liveState.lastSourceText = '';
+    }
+
+    function scheduleLiveTranslate() {
+      if (liveState.debounceTimer) clearTimeout(liveState.debounceTimer);
+      const val = document.getElementById('live-input').value.trim();
+      if (!val) {
+        document.getElementById('live-result-card').classList.add('hidden');
+        return;
+      }
+      if (!state.apiKey) return;
+      liveState.debounceTimer = setTimeout(() => {
+        runLiveTranslateNow(true);
+      }, 650);
+    }
+
+    async function runLiveTranslateNow(isAuto = false) {
+      const text = document.getElementById('live-input').value.trim();
+      if (!text) return alert('請先輸入或說出想翻譯的內容！');
+      if (!state.apiKey) {
+        return alert('請先點右上角「⚙️ 設定」輸入 Gemini API Key，才能啟用即時翻譯！');
+      }
+      if (isAuto && text === liveState.lastSourceText) return;
+      liveState.lastSourceText = text;
+
+      const card = document.getElementById('live-result-card');
+      const statusEl = document.getElementById('live-status-text');
+      const outEl = document.getElementById('live-output-text');
+      const noteEl = document.getElementById('live-note-text');
+      card.classList.remove('hidden');
+      statusEl.innerText = '⏳ 即時翻譯中...';
+      outEl.innerText = '';
+      noteEl.innerText = '';
+
+      const targetDesc = liveState.direction === 'zh2en'
+        ? '自然道地的英文口說（符合 CEFR ' + (state.userProfile?.cefr || 'B1') + ' 程度）'
+        : '精準自然的繁體中文';
+
+      try {
+        const prompt = `你是即時口譯與英文口說教練。請將以下內容即時翻成「${targetDesc}」：「${text}」。請只回傳 JSON：{"translated":"譯文","note":"簡短用法或語氣提示（15字內）"}`;
+        const res = await callGemini(prompt);
+        const translated = String(res?.translated || '').trim();
+        if (!translated) throw new Error('未取得譯文');
+        liveState.lastTranslatedText = translated;
+        statusEl.innerText = liveState.direction === 'zh2en' ? '🇺🇸 英文譯文' : '🇹🇼 繁中譯文';
+        outEl.innerText = translated;
+        noteEl.innerText = res?.note ? `💡 ${res.note}` : '';
+        if (liveState.autoSpeak) {
+          speakText(translated, null, liveState.direction === 'zh2en' ? 'en-US' : 'zh-TW');
+        }
+      } catch (err) {
+        statusEl.innerText = '❌ 翻譯失敗';
+        outEl.innerText = err.message;
+      }
+    }
+
+    function speakLiveTranslation() {
+      if (!liveState.lastTranslatedText) return;
+      speakText(liveState.lastTranslatedText, null, liveState.direction === 'zh2en' ? 'en-US' : 'zh-TW');
+    }
+
+    function sendLiveToPractice() {
+      if (!liveState.lastTranslatedText) return;
+      if (liveState.direction === 'zh2en') {
+        setPracticeTarget(liveState.lastTranslatedText, liveState.lastSourceText, '⚡ 即時翻譯');
+      } else {
+        setPracticeTarget(liveState.lastSourceText, liveState.lastTranslatedText, '⚡ 即時翻譯');
+      }
+    }
+
+    function copyLiveTranslation() {
+      if (!liveState.lastTranslatedText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(liveState.lastTranslatedText).then(() => {
+          document.getElementById('live-note-text').innerText = '✅ 已複製譯文到剪貼簿';
+        }).catch(() => {});
+      }
+    }
 
     function getUserLevelProfile(userId = state.currentUser) {
       const key = 'coach_level_profile_' + userId;
@@ -1283,12 +1449,12 @@
     }
 
     function switchMode(mode) {
-      ['scenario', 'translate', 'photo'].forEach(m => {
+      ['live', 'scenario', 'translate', 'photo'].forEach(m => {
         document.getElementById('box-' + m).classList.toggle('hidden', m !== mode);
         const btn = document.getElementById('mode-' + m);
         btn.className = m === mode
-          ? 'px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 text-white whitespace-nowrap'
-          : 'px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap';
+          ? 'px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 text-white whitespace-nowrap'
+          : 'px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap';
       });
     }
 
@@ -1380,23 +1546,23 @@
         state.recognition.stop();
         return;
       }
-      const btnMap = { practice: 'mic-btn', quiz: 'quiz-mic-btn', placement: 'placement-mic-btn' };
+      const btnMap = { practice: 'mic-btn', quiz: 'quiz-mic-btn', placement: 'placement-mic-btn', live: 'live-mic-btn' };
       const btn = document.getElementById(btnMap[mode]);
       const rec = new SpeechRec();
-      rec.lang = 'en-US';
+      rec.lang = (mode === 'live' && liveState.direction === 'zh2en') ? 'zh-TW' : 'en-US';
       rec.interimResults = false;
       rec.onstart = () => {
         state.isRecording = true;
         if (btn) {
           btn.classList.add('pulse-mic');
-          btn.innerText = '⏹️ 聆聽中，請唸出句子...';
+          btn.innerText = mode === 'live' ? '⏹️ 聆聽中...' : '⏹️ 聆聽中，請唸出句子...';
         }
       };
       rec.onend = () => {
         state.isRecording = false;
         if (btn) {
           btn.classList.remove('pulse-mic');
-          btn.innerText = mode === 'practice' ? '🎙️ 按下開始說' : (mode === 'quiz' ? '🎙️ 按下唸出這個單字' : '🎙️ 按下唸出這句話');
+          btn.innerText = mode === 'practice' ? '🎙️ 按下開始說' : (mode === 'quiz' ? '🎙️ 按下唸出這個單字' : (mode === 'live' ? '🎙️ 語音輸入' : '🎙️ 按下唸出這句話'));
         }
       };
       rec.onresult = (e) => {
@@ -1410,6 +1576,9 @@
           evaluatePronunciationQuiz(transcript);
         } else if (mode === 'placement') {
           evaluatePlacementSpeaking(transcript);
+        } else if (mode === 'live') {
+          document.getElementById('live-input').value = transcript;
+          runLiveTranslateNow();
         }
       };
       rec.onerror = (e) => alert('語音辨識未成功（' + e.error + '），請確認麥克風權限。');
@@ -2655,7 +2824,6 @@
         ? Math.round(pl.speakingScores.reduce((s, x) => s + (x.pct * x.weight / totalSpeakWeight), 0))
         : null;
 
-      // 若略過口說題，改由詞彙 60% + 閱讀 40% 重加權；否則詞彙 45% + 閱讀 30% + 口說 25%
       const overall = hasSpeaking
         ? Math.round(vocabPct * 0.45 + readingPct * 0.30 + speakingPct * 0.25)
         : Math.round(vocabPct * 0.60 + readingPct * 0.40);
