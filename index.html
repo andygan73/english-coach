@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.5.0)</title>
+  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.6.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -50,9 +50,9 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-base md:text-lg font-bold text-white truncate">Gemini API 用量監控中心</h1>
-            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.5.0</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.6.0</span>
           </div>
-          <p class="text-[11px] text-slate-400 truncate hidden sm:block">動態同步官方可用模型 · <span class="font-mono text-slate-300">index.html</span></p>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">純真實 API 計量與官方模型同步 · <span class="font-mono text-slate-300">index.html</span></p>
         </div>
       </div>
 
@@ -156,33 +156,36 @@
       </div>
     </section>
 
-    <!-- 遙測明細區 -->
+    <!-- 遙測明細區（純真實 API 紀錄，已移除模擬按鈕與假資料） -->
     <section class="glass-panel rounded-2xl p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-white">API 呼叫遙測明細</h2>
-          <p class="text-xs text-slate-400">每筆請求的真實 Token 與估算成本紀錄</p>
+          <h2 class="text-base font-bold text-white">API 呼叫真實明細</h2>
+          <p class="text-xs text-slate-400">僅顯示透過本機真實呼叫 Gemini API 回傳的 usageMetadata 紀錄</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="modelFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5">
             <option value="ALL">全部模型</option>
           </select>
-          <button onclick="addSimulatedCall()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 text-xs font-medium transition">
-            + 模擬一筆
-          </button>
           <button onclick="clearAllLogs()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-800 text-rose-400 text-xs font-medium transition">
-            清空
+            清空紀錄
           </button>
         </div>
       </div>
 
+      <!-- 無紀錄時的提示狀態 -->
+      <div id="emptyStateBox" class="hidden py-10 text-center space-y-2 border border-dashed border-slate-800 rounded-xl bg-slate-950/40">
+        <p class="text-sm text-slate-300 font-medium">尚無真實 API 呼叫紀錄</p>
+        <p class="text-xs text-slate-500">點擊「⚡ 真實 API 測試計量」並輸入您的 AI Studio API Key，即可開始記錄真實 Token 用量。</p>
+      </div>
+
       <!-- 桌機版明細表格 -->
-      <div class="hidden md:block overflow-x-auto">
+      <div id="desktopTableWrap" class="hidden md:block overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-slate-800 text-slate-400 text-xs">
               <th class="py-2.5 px-3">時間</th>
-              <th class="py-2.5 px-3">來源專案</th>
+              <th class="py-2.5 px-3">來源標籤</th>
               <th class="py-2.5 px-3">模型 (Model)</th>
               <th class="py-2.5 px-3 text-right">Input</th>
               <th class="py-2.5 px-3 text-right">Output</th>
@@ -199,7 +202,7 @@
     </section>
 
     <footer class="text-center text-xs text-slate-500 pb-4">
-      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.5.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
+      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.6.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
     </footer>
   </main>
 
@@ -257,9 +260,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.5.0';
-    const STORAGE_KEY = 'gemini_api_telemetry_v2_5';
-    const LEGACY_KEYS = ['gemini_api_telemetry_v2_4', 'gemini_api_telemetry_v2_3', 'gemini_api_telemetry_v2_2', 'gemini_api_telemetry_v2_1', 'gemini_api_telemetry_v2_0'];
+    const APP_VERSION = 'v2.6.0';
+    const STORAGE_KEY = 'gemini_api_telemetry_v2_6';
     const API_KEY_STORAGE = 'gemini_aistudio_saved_key';
     const MODELS_CACHE_STORAGE = 'gemini_aistudio_models_cache';
     const USD_TO_TWD = 32.5;
@@ -281,22 +283,10 @@
       return COLOR_PALETTE[index % COLOR_PALETTE.length];
     }
 
-    const defaultLogs = [
-      { id: 't1', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'AI Studio', model: 'gemini-3.5-flash-lite', inTokens: 4200, outTokens: 1150 },
-      { id: 't2', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'AI Studio', model: 'gemini-3.5-flash', inTokens: 8500, outTokens: 2400 }
-    ];
-
     function loadLogs() {
       const cur = localStorage.getItem(STORAGE_KEY);
       if (cur) return JSON.parse(cur);
-      for (const k of LEGACY_KEYS) {
-        const old = localStorage.getItem(k);
-        if (old) {
-          localStorage.setItem(STORAGE_KEY, old);
-          return JSON.parse(old);
-        }
-      }
-      return defaultLogs;
+      return [];
     }
 
     let logs = loadLogs();
@@ -407,56 +397,68 @@
       document.getElementById('kpiCost').textContent = '$' + totalUsd.toFixed(4);
       document.getElementById('kpiCostTwd').textContent = `≈ NT$ ${(totalUsd * USD_TO_TWD).toFixed(2)}`;
 
-      const tbody = document.getElementById('logsTableBody');
-      tbody.innerHTML = visibleLogs.map((l, idx) => {
-        const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
-        const dotColor = getModelColor(l.model, idx);
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${l.time}</td>
-            <td class="py-2.5 px-3 text-xs text-slate-200">${l.source}</td>
-            <td class="py-2.5 px-3">
-              <span class="inline-flex items-center gap-1.5 font-mono text-xs text-white">
-                <span class="w-2 h-2 rounded-full" style="background:${dotColor}"></span>${l.model}
-              </span>
-            </td>
-            <td class="py-2.5 px-3 text-right font-mono text-xs text-blue-400">${Number(l.inTokens).toLocaleString()}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-xs text-emerald-400">${Number(l.outTokens).toLocaleString()}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-xs text-amber-400">$${cost.toFixed(5)}</td>
-            <td class="py-2.5 px-3 text-center">
-              <button onclick="deleteLog('${l.id}')" class="text-rose-400 hover:text-rose-300 text-xs">刪除</button>
-            </td>
-          </tr>`;
-      }).join('');
-
+      const emptyBox = document.getElementById('emptyStateBox');
+      const tableWrap = document.getElementById('desktopTableWrap');
       const mobileCards = document.getElementById('mobileLogCards');
-      mobileCards.innerHTML = visibleLogs.map((l, idx) => {
-        const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
-        const dotColor = getModelColor(l.model, idx);
-        return `
-          <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-white">
-                <span class="w-2 h-2 rounded-full" style="background:${dotColor}"></span>${l.model}
-              </span>
-              <span class="font-mono text-[11px] text-slate-400">${l.time}</span>
-            </div>
-            <div class="flex items-center justify-between text-xs text-slate-300">
-              <span>來源：${l.source}</span>
-              <span class="font-mono text-amber-400 font-semibold">$${cost.toFixed(5)}</span>
-            </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 text-[11px] font-mono">
-              <div class="flex gap-3">
-                <span class="text-blue-400">IN: ${Number(l.inTokens).toLocaleString()}</span>
-                <span class="text-emerald-400">OUT: ${Number(l.outTokens).toLocaleString()}</span>
+
+      if (visibleLogs.length === 0) {
+        emptyBox.classList.remove('hidden');
+        tableWrap.classList.add('md:hidden');
+        mobileCards.innerHTML = '';
+      } else {
+        emptyBox.classList.add('hidden');
+        tableWrap.classList.remove('md:hidden');
+
+        const tbody = document.getElementById('logsTableBody');
+        tbody.innerHTML = visibleLogs.map((l, idx) => {
+          const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
+          const dotColor = getModelColor(l.model, idx);
+          return `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${l.time}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-200">${l.source}</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex items-center gap-1.5 font-mono text-xs text-white">
+                  <span class="w-2 h-2 rounded-full" style="background:${dotColor}"></span>${l.model}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 text-right font-mono text-xs text-blue-400">${Number(l.inTokens).toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right font-mono text-xs text-emerald-400">${Number(l.outTokens).toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right font-mono text-xs text-amber-400">$${cost.toFixed(5)}</td>
+              <td class="py-2.5 px-3 text-center">
+                <button onclick="deleteLog('${l.id}')" class="text-rose-400 hover:text-rose-300 text-xs">刪除</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        mobileCards.innerHTML = visibleLogs.map((l, idx) => {
+          const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
+          const dotColor = getModelColor(l.model, idx);
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-white">
+                  <span class="w-2 h-2 rounded-full" style="background:${dotColor}"></span>${l.model}
+                </span>
+                <span class="font-mono text-[11px] text-slate-400">${l.time}</span>
               </div>
-              <button onclick="deleteLog('${l.id}')" class="text-rose-400 font-sans">刪除</button>
-            </div>
-          </div>`;
-      }).join('');
+              <div class="flex items-center justify-between text-xs text-slate-300">
+                <span>來源：${l.source}</span>
+                <span class="font-mono text-amber-400 font-semibold">$${cost.toFixed(5)}</span>
+              </div>
+              <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 text-[11px] font-mono">
+                <div class="flex gap-3">
+                  <span class="text-blue-400">IN: ${Number(l.inTokens).toLocaleString()}</span>
+                  <span class="text-emerald-400">OUT: ${Number(l.outTokens).toLocaleString()}</span>
+                </div>
+                <button onclick="deleteLog('${l.id}')" class="text-rose-400 font-sans">刪除</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
 
       const grandTotalTokens = logs.reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0);
-      const topModels = allLoggedModels.slice(0, 3);
+      const topModels = (allLoggedModels.length > 0 ? allLoggedModels : availableModels).slice(0, 3);
       const chipsEl = document.getElementById('modelSummaryChips');
       chipsEl.innerHTML = topModels.map(m => {
         const mTok = logs.filter(l => l.model === m).reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0);
@@ -608,22 +610,6 @@
       }
     }
 
-    function addSimulatedCall() {
-      const m = availableModels[Math.floor(Math.random() * Math.min(3, availableModels.length))] || 'gemini-3.5-flash-lite';
-      const now = new Date();
-      logs.unshift({
-        id: 's' + Date.now(),
-        time: now.toISOString().slice(0, 16).replace('T', ' '),
-        date: now.toISOString().slice(0, 10),
-        source: '本機模擬',
-        model: m,
-        inTokens: Math.floor(Math.random() * 4000) + 500,
-        outTokens: Math.floor(Math.random() * 1200) + 200
-      });
-      persist();
-      renderAll();
-    }
-
     function deleteLog(id) {
       logs = logs.filter(l => l.id !== id);
       persist();
@@ -631,7 +617,7 @@
     }
 
     function clearAllLogs() {
-      if (!confirm('確定要清空所有 API 遙測紀錄嗎？')) return;
+      if (!confirm('確定要清空所有真實 API 紀錄嗎？')) return;
       logs = [];
       persist();
       renderAll();
