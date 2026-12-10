@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>AI 英文口說教練 v3.0｜家庭分級全能作戰室</title>
+  <title>AI 英文口說教練 v3.1｜家庭分級全能作戰室</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -40,21 +40,21 @@
 
   <!-- 頂部導覽列 -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm safe-top">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="text-2xl shrink-0">🎙️</span>
+    <div class="max-w-6xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xl sm:text-2xl shrink-0">🎙️</span>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-bold text-base sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
+            <h1 class="font-bold text-sm sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
             <button onclick="openVersionModal()" title="點擊查看版本更新紀錄" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition shrink-0">
-              <span>v3.0</span>
+              <span>v3.1</span>
               <span class="text-[9px] opacity-75">ⓘ</span>
             </button>
           </div>
-          <div class="flex items-center gap-2 text-[11px] truncate">
-            <span id="api-status-badge" class="text-amber-600 font-medium">● 體驗模式</span>
+          <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] truncate">
+            <span id="api-status-badge" class="text-amber-600 font-medium truncate">● 體驗模式</span>
             <span class="text-slate-300">|</span>
-            <span id="cloud-status-badge" class="text-sky-600 font-bold">☁️ 雲端已設定</span>
+            <span id="cloud-status-badge" class="text-sky-600 font-bold shrink-0">☁️ 雲端已設定</span>
           </div>
         </div>
       </div>
@@ -69,47 +69,47 @@
       </nav>
 
       <!-- 右側操作按鈕 -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="openUserModal()" id="user-pill-btn" class="px-2.5 py-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition flex items-center gap-1">
-          <span>👤</span><span id="current-user-label" class="max-w-[56px] truncate">Andy</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openUserModal()" id="user-pill-btn" class="px-2 py-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition flex items-center gap-1">
+          <span>👤</span><span id="current-user-label" class="max-w-[54px] truncate">Andy</span>
           <span id="header-cefr-badge" class="px-1.5 py-0.5 text-[10px] bg-emerald-600 text-white rounded font-black">B1</span>
         </button>
-        <button onclick="toggleSpeed()" class="px-2.5 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition">
+        <button onclick="toggleSpeed()" class="px-2 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition whitespace-nowrap">
           🔊 <span id="speed-label">1.0x</span>
         </button>
-        <button onclick="openSettingsModal()" class="px-2.5 py-1.5 text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition">
+        <button onclick="openSettingsModal()" class="px-2 py-1.5 text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition whitespace-nowrap">
           ⚙️ <span class="hidden sm:inline">設定</span>
         </button>
       </div>
     </div>
 
-    <!-- 頂部核心指標條 -->
-    <div class="bg-slate-900 text-white py-2.5 px-4">
-      <div class="max-w-6xl mx-auto grid grid-cols-4 gap-2 text-center">
-        <div class="bg-slate-800/80 rounded-lg py-1.5 px-1">
-          <div class="text-[10px] sm:text-xs text-slate-400">目前程度 / 詞彙量</div>
-          <div class="text-sm sm:text-base font-bold text-violet-400"><span id="stat-cefr">B1</span> <span id="stat-est-vocab" class="text-[10px] font-normal text-slate-300">~2500字</span></div>
+    <!-- 頂部核心指標條（手機單行不擠壓、不截斷） -->
+    <div class="bg-slate-900 text-white py-2 px-3">
+      <div class="max-w-6xl mx-auto grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
+        <div class="bg-slate-800/90 rounded-lg py-1.5 px-1 min-w-0">
+          <div class="text-[10px] text-slate-400 truncate">程度 / 字彙</div>
+          <div class="text-xs sm:text-base font-bold text-violet-400 whitespace-nowrap"><span id="stat-cefr">B1</span> <span id="stat-est-vocab" class="text-[10px] font-normal text-slate-300">~2.8k</span></div>
         </div>
-        <div class="bg-slate-800/80 rounded-lg py-1.5 px-1">
-          <div class="text-[10px] sm:text-xs text-slate-400">今日新聞</div>
-          <div class="text-sm sm:text-base font-bold text-emerald-400"><span id="stat-news-min">0</span><span class="text-[10px] font-normal text-slate-400">/15分</span></div>
+        <div class="bg-slate-800/90 rounded-lg py-1.5 px-1 min-w-0">
+          <div class="text-[10px] text-slate-400 truncate">今日新聞</div>
+          <div class="text-xs sm:text-base font-bold text-emerald-400 whitespace-nowrap"><span id="stat-news-min">0</span><span class="text-[10px] font-normal text-slate-400">/15分</span></div>
         </div>
-        <div class="bg-slate-800/80 rounded-lg py-1.5 px-1">
-          <div class="text-[10px] sm:text-xs text-slate-400">今日開口</div>
-          <div class="text-sm sm:text-base font-bold text-amber-400"><span id="stat-spoken">0</span><span class="text-[10px] font-normal text-slate-400"> 句</span></div>
+        <div class="bg-slate-800/90 rounded-lg py-1.5 px-1 min-w-0">
+          <div class="text-[10px] text-slate-400 truncate">今日開口</div>
+          <div class="text-xs sm:text-base font-bold text-amber-400 whitespace-nowrap"><span id="stat-spoken">0</span><span class="text-[10px] font-normal text-slate-400"> 句</span></div>
         </div>
-        <div class="bg-slate-800/80 rounded-lg py-1.5 px-1">
-          <div class="text-[10px] sm:text-xs text-slate-400">累計收錄 / 準確率</div>
-          <div class="text-sm sm:text-base font-bold text-sky-400"><span id="stat-vocab">0</span> <span id="stat-accuracy" class="text-[10px] font-normal text-rose-300">--%</span></div>
+        <div class="bg-slate-800/90 rounded-lg py-1.5 px-1 min-w-0">
+          <div class="text-[10px] text-slate-400 truncate">詞彙 / 準確率</div>
+          <div class="text-xs sm:text-base font-bold text-sky-400 whitespace-nowrap"><span id="stat-vocab">0</span> <span id="stat-accuracy" class="text-[10px] font-normal text-rose-300">--%</span></div>
         </div>
       </div>
     </div>
   </header>
 
   <!-- 主內容區 -->
-  <main class="max-w-6xl mx-auto px-4 pt-5">
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-4 pt-4 sm:pt-5">
 
-    <!-- ==================== 分頁 1：每日 15 分鐘新聞（依程度分級改寫） ==================== -->
+    <!-- ==================== 分頁 1：每日 15 分鐘新聞 ==================== -->
     <section id="panel-news" class="space-y-4">
       <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -205,64 +205,64 @@
     </section>
 
     <!-- ==================== 分頁 2：即時作戰室 ＋ 隨手拍圖庫 ==================== -->
-    <section id="panel-warroom" class="hidden space-y-5">
+    <section id="panel-warroom" class="hidden space-y-4 sm:space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap gap-2">
-          <button onclick="switchMode('scenario')" id="mode-scenario" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">🚀 行前 5 分鐘速成</button>
-          <button onclick="switchMode('translate')" id="mode-translate" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">💬 智慧多語氣翻譯</button>
-          <button onclick="switchMode('photo')" id="mode-photo" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">📷 隨手拍翻譯＋雲端圖庫</button>
+        <div class="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
+          <button onclick="switchMode('scenario')" id="mode-scenario" class="px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 text-white whitespace-nowrap">🚀 行前速成</button>
+          <button onclick="switchMode('translate')" id="mode-translate" class="px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">💬 多語氣翻譯</button>
+          <button onclick="switchMode('photo')" id="mode-photo" class="px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">📷 隨手拍圖庫</button>
         </div>
-        <span id="warroom-level-badge" class="text-xs font-bold px-2.5 py-1 bg-violet-100 text-violet-700 rounded-full">🎯 依程度出句：B1 進階</span>
+        <span id="warroom-level-badge" class="text-[11px] font-bold px-2.5 py-1 bg-violet-100 text-violet-700 rounded-full">🎯 依程度出句：B1 進階</span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
         <div class="md:col-span-7 space-y-4">
-          <div id="box-scenario" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div id="box-scenario" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <div class="space-y-2">
               <div class="text-xs font-bold text-slate-500">🎯 快速選擇實戰場景（全家人適用，選完可不斷產生新句）：</div>
-              <div id="warroom-scenario-chips" class="flex flex-wrap gap-1.5">
-                <button onclick="selectWarroomPreset('meeting')" id="wchip-meeting" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">🏢 職場開會</button>
-                <button onclick="selectWarroomPreset('tech')" id="wchip-tech" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🛠️ 技術除錯</button>
-                <button onclick="selectWarroomPreset('travel')" id="wchip-travel" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✈️ 出國旅遊</button>
-                <button onclick="selectWarroomPreset('social')" id="wchip-social" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">☕ 日常閒聊</button>
-                <button onclick="selectWarroomPreset('school')" id="wchip-school" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎒 校園與家庭</button>
-                <button onclick="selectWarroomPreset('presentation')" id="wchip-presentation" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">💼 簡報 Q&amp;A</button>
+              <div id="warroom-scenario-chips" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+                <button onclick="selectWarroomPreset('meeting')" id="wchip-meeting" class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition text-center">🏢 職場開會</button>
+                <button onclick="selectWarroomPreset('tech')" id="wchip-tech" class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">🛠️ 技術除錯</button>
+                <button onclick="selectWarroomPreset('travel')" id="wchip-travel" class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">✈️ 出國旅遊</button>
+                <button onclick="selectWarroomPreset('social')" id="wchip-social" class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">☕ 日常閒聊</button>
+                <button onclick="selectWarroomPreset('school')" id="wchip-school" class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">🎒 校園與家庭</button>
+                <button onclick="selectWarroomPreset('presentation')" id="wchip-presentation" class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">💼 簡報 Q&amp;A</button>
               </div>
             </div>
-            <label class="block text-sm font-bold text-slate-700 pt-1">或自行輸入具體場景：</label>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 pt-1">或自行輸入具體場景：</label>
             <textarea id="scenario-input" rows="2" class="w-full p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="例如：在沖繩飯店櫃檯詢問提早寄放行李與附近推薦餐廳"></textarea>
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <button onclick="generateNextPracticeSentence()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button onclick="generateNextPracticeSentence()" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
                 🔄 不斷產生下一句
               </button>
-              <button onclick="runScenarioBooster()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow transition">✨ 產出專屬小抄</button>
+              <button onclick="runScenarioBooster()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition">
+                ✨ 產出專屬小抄
+              </button>
             </div>
           </div>
 
-          <div id="box-translate" class="hidden bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-            <label class="block text-sm font-bold text-slate-700">輸入想說的中文（支援中英夾雜）：</label>
+          <div id="box-translate" class="hidden bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <label class="block text-xs sm:text-sm font-bold text-slate-700">輸入想說的中文（支援中英夾雜）：</label>
             <textarea id="translate-input" rows="2" class="w-full p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="例如：這個 issue 我們還在找 bottleneck，有進度馬上 update 給你"></textarea>
-            <div class="flex justify-between items-center">
+            <div class="flex justify-between items-center gap-2">
               <button onclick="fillSampleTranslate()" class="text-xs text-indigo-600 hover:underline font-medium">填入中英夾雜範例</button>
-              <button onclick="runSmartTranslate()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow transition">🔄 轉換三種語氣</button>
+              <button onclick="runSmartTranslate()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition">🔄 轉換三種語氣</button>
             </div>
           </div>
 
           <div id="box-photo" class="hidden space-y-4">
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-              <div class="flex items-center justify-between">
-                <label class="block text-sm font-bold text-slate-700">隨手拍菜單、白板或從相簿選圖（自動壓縮存雲端）：</label>
-              </div>
-              <div class="flex flex-wrap gap-2 items-center">
-                <label class="cursor-pointer px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition inline-flex items-center gap-1.5">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+              <label class="block text-xs sm:text-sm font-bold text-slate-700">隨手拍菜單、白板或從相簿選圖（自動壓縮存雲端）：</label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer py-2.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1 whitespace-nowrap">
                   <span>📷 直接拍照</span>
                   <input type="file" id="photo-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
                 </label>
-                <label class="cursor-pointer px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow transition inline-flex items-center gap-1.5">
+                <label class="cursor-pointer py-2.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1 whitespace-nowrap">
                   <span>🖼️ 從相簿選取</span>
                   <input type="file" id="photo-gallery-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
                 </label>
-                <button onclick="runSamplePhoto()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300">☕ 試用範例</button>
+                <button onclick="runSamplePhoto()" class="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 whitespace-nowrap">☕ 試用範例</button>
               </div>
               <div id="photo-preview-wrap" class="hidden pt-2">
                 <img id="photo-preview" class="max-h-52 rounded-xl border border-slate-200" alt="預覽圖片" />
@@ -270,7 +270,7 @@
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-sm text-slate-800">🖼️ 我的雲端隨手拍圖庫（隨時回來複習）</h3>
                 <button onclick="syncUserDataFromCloud()" class="text-xs text-indigo-600 font-bold hover:underline">↻ 重新整理</button>
@@ -284,12 +284,12 @@
           <div id="ai-output" class="space-y-4"></div>
         </div>
 
-        <div class="md:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 sticky top-36">
+        <div class="md:col-span-5 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 lg:sticky lg:top-36">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-bold text-sm text-slate-800">🎤 無壓力開口跟讀區</h3>
             <div class="flex items-center gap-1.5">
-              <button onclick="generateNextPracticeSentence()" class="px-2.5 py-1 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg border border-emerald-200 transition">✨ 換下一句</button>
-              <button onclick="toggleSpeed()" class="px-2 py-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300">🔊 <span class="speed-label-sync">1.0x</span></button>
+              <button onclick="generateNextPracticeSentence()" class="px-2.5 py-1 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg border border-emerald-200 transition whitespace-nowrap">✨ 換下一句</button>
+              <button onclick="toggleSpeed()" class="px-2 py-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 whitespace-nowrap">🔊 <span class="speed-label-sync">1.0x</span></button>
             </div>
           </div>
           <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
@@ -320,44 +320,45 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 3：詞彙庫、10題一局計分抽考（150+內建詞＋AI無限出題） ==================== -->
-    <section id="panel-vocab" class="hidden space-y-5">
-      <div class="flex flex-wrap gap-2">
-        <button onclick="switchVocabSub('myvocab')" id="vsub-myvocab" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">📖 我的詞彙庫 (<span id="vocab-badge-count">0</span>)</button>
-        <button onclick="switchVocabSub('quiz')" id="vsub-quiz" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">📝 10題計分抽考</button>
-        <button onclick="switchVocabSub('upgrader')" id="vsub-upgrader" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">🔄 老面孔升級</button>
-        <button onclick="switchVocabSub('survival')" id="vsub-survival" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300">🛟 卡關急救包</button>
+    <!-- ==================== 分頁 3：詞彙庫、10題一局計分抽考 ==================== -->
+    <section id="panel-vocab" class="hidden space-y-4">
+      <!-- 2x2 對稱網格子分頁列（手機/平板/桌機皆整齊不零散） -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button onclick="switchVocabSub('myvocab')" id="vsub-myvocab" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition text-center truncate">📖 我的詞彙庫 (<span id="vocab-badge-count">0</span>)</button>
+        <button onclick="switchVocabSub('quiz')" id="vsub-quiz" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">📝 10題計分抽考</button>
+        <button onclick="switchVocabSub('upgrader')" id="vsub-upgrader" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">🔄 老面孔升級</button>
+        <button onclick="switchVocabSub('survival')" id="vsub-survival" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">🛟 卡關急救包</button>
       </div>
 
       <div id="vbox-myvocab" class="space-y-4">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-2 items-center justify-between">
-          <div class="flex flex-wrap gap-2 flex-1 min-w-[200px]">
-            <input type="text" id="new-word-en" placeholder="新增單字 (如 bottleneck)" class="px-3 py-2 border border-slate-300 rounded-xl text-xs flex-1 min-w-[130px]" />
-            <input type="text" id="new-word-zh" placeholder="中文意思" class="px-3 py-2 border border-slate-300 rounded-xl text-xs flex-1 min-w-[110px]" />
-            <button onclick="manualAddVocab()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl">＋ 加入詞彙庫</button>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="text" id="new-word-en" placeholder="新增單字 (如 bottleneck)" class="sm:col-span-5 px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm" />
+            <input type="text" id="new-word-zh" placeholder="中文意思" class="sm:col-span-4 px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm" />
+            <button onclick="manualAddVocab()" class="sm:col-span-3 py-2.5 px-3.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition whitespace-nowrap">＋ 加入詞彙庫</button>
           </div>
-          <input type="text" id="vocab-search" oninput="renderVocabList()" placeholder="🔍 搜尋單字..." class="px-3 py-2 border border-slate-300 rounded-xl text-xs w-full sm:w-44" />
+          <input type="text" id="vocab-search" oninput="renderVocabList()" placeholder="🔍 搜尋已收錄單字或中文..." class="w-full px-3 py-2 border border-slate-200 bg-slate-50 rounded-xl text-xs" />
         </div>
         <div id="my-vocab-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
       <div id="vbox-quiz" class="hidden space-y-4">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h3 class="font-bold text-base text-slate-900">📝 分級詞彙隨堂抽考（10 題一局）</h3>
               <p class="text-[11px] text-slate-500">內建 150+ 分級題庫＋AI 無限不重複出新題｜滿分 100 分</p>
             </div>
-            <div class="flex gap-2">
-              <button onclick="startQuizRound('meaning')" id="qmode-meaning" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white">🧠 考意思</button>
-              <button onclick="startQuizRound('pronunciation')" id="qmode-pronunciation" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700">🎤 考發音</button>
+            <div class="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+              <button onclick="startQuizRound('meaning')" id="qmode-meaning" class="px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white text-center">🧠 考意思</button>
+              <button onclick="startQuizRound('pronunciation')" id="qmode-pronunciation" class="px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 text-center">🎤 考發音</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center">
-            <div class="sm:col-span-7 flex items-center gap-2">
+          <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-slate-600 shrink-0">🎯 場景：</span>
-              <select id="quiz-scenario-select" onchange="onQuizScenarioChange()" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 flex-1">
+              <select id="quiz-scenario-select" onchange="onQuizScenarioChange()" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-2 flex-1 min-w-0">
                 <option value="all">🌐 全部綜合（個人詞庫＋全 150 詞）</option>
                 <option value="travel">✈️ 出國旅遊與點餐（30+ 詞）</option>
                 <option value="school">🎒 校園與基礎生活（30+ 詞，適合小孩/入門）</option>
@@ -367,19 +368,19 @@
                 <option value="personal">📖 僅考我的雲端詞彙庫</option>
               </select>
             </div>
-            <div class="sm:col-span-5 flex items-center justify-between sm:justify-end gap-2">
-              <span id="quiz-level-tag" class="text-[11px] font-bold px-2 py-1 bg-violet-100 text-violet-700 rounded-lg">程度：B1</span>
-              <button id="btn-quiz-ai-mode" onclick="toggleQuizAiMode()" class="px-2.5 py-1 text-[11px] font-bold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200 transition">
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="quiz-level-tag" class="text-[11px] font-bold px-2.5 py-1 bg-violet-100 text-violet-700 rounded-lg">程度：B1</span>
+              <button id="btn-quiz-ai-mode" onclick="toggleQuizAiMode()" class="px-3 py-1.5 text-[11px] font-bold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200 transition">
                 ✨ AI 無限新題：開
               </button>
             </div>
           </div>
 
           <div id="quiz-scoreboard" class="hidden space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span id="quiz-progress-text" class="text-slate-600">第 1 / 10 題</span>
-              <span id="quiz-source-text" class="text-[11px] text-slate-400"></span>
-              <span id="quiz-score-text" class="text-indigo-700">目前得分：0 分</span>
+            <div class="flex items-center justify-between text-xs font-bold gap-2">
+              <span id="quiz-progress-text" class="text-slate-600 shrink-0">第 1 / 10 題</span>
+              <span id="quiz-source-text" class="text-[11px] text-slate-400 truncate"></span>
+              <span id="quiz-score-text" class="text-indigo-700 shrink-0">目前得分：0 分</span>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 10%"></div>
@@ -397,10 +398,9 @@
       <div id="vbox-survival" class="hidden space-y-3"></div>
     </section>
 
-    <!-- ==================== 分頁 4：專業 CEFR 程度測驗（字彙量＋閱讀＋口說實測） ==================== -->
-    <section id="panel-level" class="hidden space-y-5">
-      <!-- 頂部使用者目前程度卡片 -->
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+    <!-- ==================== 分頁 4：專業 CEFR 程度測驗 ==================== -->
+    <section id="panel-level" class="hidden space-y-4 sm:space-y-5">
+      <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="font-bold text-base sm:text-lg text-slate-900">🎯 專業英語程度定級測驗（CEFR A1–C1）</h2>
@@ -408,9 +408,9 @@
           </div>
           <p class="text-xs text-slate-500">透過「詞彙階梯（6 題）＋閱讀理解（2 題）＋口說實測（2 題）」精準判斷程度與詞彙量，測完自動套用到全站出題、新聞與作戰室難度。</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="text-xs font-bold text-slate-600">手動微調程度：</label>
-          <select id="manual-cefr-select" onchange="manualChangeCefr()" class="text-xs font-bold bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-2">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <label class="text-xs font-bold text-slate-600 shrink-0">手動微調：</label>
+          <select id="manual-cefr-select" onchange="manualChangeCefr()" class="text-xs font-bold bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-2 flex-1 sm:flex-initial">
             <option value="A1">A1 入門（國小/初學 ~800字）</option>
             <option value="A2">A2 基礎（國中/日常旅遊 ~1,500字）</option>
             <option value="B1">B1 進階（高中/基本職場 ~2,800字）</option>
@@ -420,8 +420,7 @@
         </div>
       </div>
 
-      <!-- 測驗主舞台 -->
-      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 max-w-3xl mx-auto space-y-4">
+      <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 max-w-3xl mx-auto space-y-4">
         <div id="placement-progress-wrap" class="hidden space-y-1.5">
           <div class="flex items-center justify-between text-xs font-bold">
             <span id="placement-step-label" class="text-indigo-700">Part 1/3：詞彙量階梯測驗</span>
@@ -432,20 +431,18 @@
           </div>
         </div>
 
-        <div id="placement-stage" class="py-3 space-y-4">
-          <!-- 動態渲染：開場介紹 / 進行中題目 / 專業診斷報告 -->
-        </div>
+        <div id="placement-stage" class="py-2 space-y-4"></div>
       </div>
     </section>
 
     <!-- ==================== 分頁 5：趨勢圖、登入紀錄與學習歷程 ==================== -->
-    <section id="panel-analytics" class="hidden space-y-5">
-      <div class="flex items-center justify-between">
+    <section id="panel-analytics" class="hidden space-y-4 sm:space-y-5">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="font-bold text-base sm:text-lg text-slate-900">📊 學習趨勢圖與完整歷程</h2>
           <p class="text-xs text-slate-500">自動彙整雲端資料庫中的練習分鐘數、詞彙成長與登入軌跡</p>
         </div>
-        <button onclick="syncUserDataFromCloud()" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold rounded-lg">↻ 同步雲端資料</button>
+        <button onclick="syncUserDataFromCloud()" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold rounded-lg shrink-0">↻ 同步雲端資料</button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -538,7 +535,7 @@
       </div>
 
       <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v3.0)</button>
+        <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v3.1)</button>
         <div class="flex gap-2">
           <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
           <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
@@ -573,25 +570,21 @@
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <div>
           <h2 class="font-bold text-lg text-slate-900">📋 版本更新歷程</h2>
-          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v3.0</span>（家庭分級專業版）</p>
+          <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v3.1</span>（家庭分級專業版）</p>
         </div>
         <button onclick="closeVersionModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
       </div>
       <div class="space-y-3 text-xs">
         <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-indigo-800">v3.0（目前版本）</span>
-            <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">重大升級</span>
+            <span class="font-bold text-indigo-800">v3.1（目前版本）</span>
+            <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">排版優化</span>
           </div>
-          <p class="text-slate-700 leading-relaxed">1. 新增「🎯 程度測驗」分頁：詞彙量階梯＋閱讀理解＋麥克風口說實測，精準判定 CEFR A1–C1 與預估詞彙量，每位家人獨立儲存；2. 全站新聞、作戰室與抽考全面依 CEFR 程度自動調整難度；3. 內建詞庫大幅擴充至 150 詞（5 大場景各 30 詞，含校園與基礎生活），並支援「✨ AI 無限新題」連考絕不重複。</p>
+          <p class="text-slate-700 leading-relaxed">優化手機端排版：詞彙分頁 4 個按鈕改為整齊 2×2 對稱網格、新增單字欄位直向自適應不擠壓、頂部 4 格數據列單行不截斷，並修補程度測驗口說題防重複計分與略過重加權。</p>
         </div>
         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-          <div class="font-bold text-slate-800">v2.9</div>
-          <p class="text-slate-600 leading-relaxed">新增「🩺 一鍵系統自檢」面板，實機驗證雲端、API 翻譯、抽考邏輯與語音元件。</p>
-        </div>
-        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-          <div class="font-bold text-slate-800">v2.8</div>
-          <p class="text-slate-600 leading-relaxed">拆分「📷 直接拍照」與「🖼️ 從相簿選取」獨立按鈕，解決 iPhone 相簿選取問題。</p>
+          <div class="font-bold text-slate-800">v3.0</div>
+          <p class="text-slate-600 leading-relaxed">新增「🎯 程度測驗」分頁、全站依 CEFR 等級調整難度、內建 150 詞分級題庫＋AI 無限出題。</p>
         </div>
       </div>
       <div class="flex justify-end pt-1">
@@ -611,7 +604,6 @@
       C1: { name: 'C1 流利', estVocab: 7500, newsGuide: 'CEFR C1 流利程度（接近外媒原文深度，使用精準慣用語、進階商務與產業詞彙）', quizRange: ['B2', 'C1'], advice: '程度已達專業水準！建議直接用「📖 AI 朗讀全文」＋純英文聽讀，強化即席思辨與高階詞彙。' }
     };
 
-    // ==================== 6 大場景句庫（作戰室用） ====================
     const WARROOM_SCENARIOS = {
       meeting: {
         label: '🏢 職場開會',
@@ -699,7 +691,6 @@
       }
     };
 
-    // ==================== 150 詞分場景＋CEFR 分級內建題庫（5 場景各 30 詞） ====================
     const SCENARIO_VOCAB_BANK = {
       travel: [
         { word: 'passport', zh: '護照', level: 'A1', example: 'Do not forget to bring your passport.' },
@@ -863,7 +854,6 @@
       ]
     };
 
-    // ==================== 專業分級測驗題庫（詞彙階梯 6 題＋閱讀理解 2 題＋口說實測 2 題） ====================
     const PLACEMENT_BANK = {
       vocab: [
         { level: 'A1', weight: 10, word: 'luggage', prompt: 'Where can I pick up my luggage?', options: ['行李', '護照', '登機門', '收據'], answer: '行李' },
@@ -905,7 +895,6 @@
       ]
     };
 
-    // ==================== 全域狀態 ====================
     const state = {
       apiKey: localStorage.getItem('gemini_coach_key') || '',
       model: (() => {
@@ -936,7 +925,6 @@
       warroomScenario: 'meeting',
       warroomSentenceDeck: [],
       warroomSeenSentences: new Set(),
-      // 抽考狀態
       quizMode: 'meaning',
       quizScenario: 'all',
       quizUseAi: true,
@@ -947,7 +935,6 @@
       quizAnsweredCurrent: false,
       quizCurrentWord: null,
       quizRecentHistory: [],
-      // 程度測驗狀態
       userProfile: null,
       placement: {
         active: false,
@@ -956,7 +943,7 @@
         vocabScore: 0,
         readingScore: 0,
         speakingScores: [],
-        speakingDone: false
+        answered: false
       },
       isRecording: false,
       recognition: null,
@@ -1222,11 +1209,13 @@
       state.userProfile = getUserLevelProfile(state.currentUser);
       const cefr = state.userProfile.cefr || 'B1';
       const meta = CEFR_META[cefr] || CEFR_META.B1;
+      const estNum = Number(state.userProfile.estVocab || meta.estVocab);
+      const shortVocab = estNum >= 1000 ? `~${(estNum / 1000).toFixed(1).replace('.0', '')}k` : `~${estNum}`;
 
       document.getElementById('current-user-label').innerText = state.currentUser;
       document.getElementById('header-cefr-badge').innerText = cefr;
       document.getElementById('stat-cefr').innerText = cefr;
-      document.getElementById('stat-est-vocab').innerText = `~${state.userProfile.estVocab || meta.estVocab}字`;
+      document.getElementById('stat-est-vocab').innerText = shortVocab;
       document.getElementById('stat-news-min').innerText = Math.floor(state.newsSecondsToday / 60);
       document.getElementById('stat-vocab').innerText = state.vocab.length;
       document.getElementById('vocab-badge-count').innerText = state.vocab.length;
@@ -1259,21 +1248,21 @@
       const fullReadBtn = document.getElementById('btn-news-fullread');
       if (state.apiKey) {
         apiBadge.innerText = '● ' + state.model;
-        apiBadge.className = 'text-emerald-600 font-bold';
+        apiBadge.className = 'text-emerald-600 font-bold truncate';
         if (fullReadBtn) fullReadBtn.classList.remove('hidden');
       } else {
         apiBadge.innerText = '● 體驗模式';
-        apiBadge.className = 'text-amber-600 font-medium';
+        apiBadge.className = 'text-amber-600 font-medium truncate';
         if (fullReadBtn) fullReadBtn.classList.add('hidden');
       }
 
       const cloudBadge = document.getElementById('cloud-status-badge');
       if (!state.gasUrl) {
         cloudBadge.innerText = '☁️ 本機模式';
-        cloudBadge.className = 'text-slate-500 font-medium';
+        cloudBadge.className = 'text-slate-500 font-medium shrink-0';
       } else if (cloudBadge.innerText.includes('本機')) {
         cloudBadge.innerText = '☁️ 雲端已設定';
-        cloudBadge.className = 'text-sky-600 font-bold';
+        cloudBadge.className = 'text-sky-600 font-bold shrink-0';
       }
       updateNewsTimerUI();
     }
@@ -1286,9 +1275,7 @@
         if (dt) dt.className = t === tab ? 'px-3 py-1.5 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'px-3 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
         if (mt) mt.className = t === tab ? 'py-2 flex flex-col items-center gap-0.5 text-indigo-600' : 'py-2 flex flex-col items-center gap-0.5 text-slate-500';
       });
-      if (tab === 'level' && !state.placement.active) {
-        renderPlacementIntro();
-      }
+      if (tab === 'level' && !state.placement.active) renderPlacementIntro();
       if (tab === 'analytics') {
         renderActivityLogs();
         renderCharts();
@@ -1300,8 +1287,8 @@
         document.getElementById('box-' + m).classList.toggle('hidden', m !== mode);
         const btn = document.getElementById('mode-' + m);
         btn.className = m === mode
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300';
+          ? 'px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 text-white whitespace-nowrap'
+          : 'px-2.5 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap';
       });
     }
 
@@ -1310,8 +1297,8 @@
         document.getElementById('vbox-' + s).classList.toggle('hidden', s !== sub);
         const btn = document.getElementById('vsub-' + s);
         btn.className = s === sub
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300';
+          ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition text-center truncate'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate';
       });
     }
 
@@ -1358,8 +1345,8 @@
       if (btn) {
         btn.innerText = state.quizUseAi ? '✨ AI 無限新題：開' : '📦 僅用內建題庫';
         btn.className = state.quizUseAi
-          ? 'px-2.5 py-1 text-[11px] font-bold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200 transition'
-          : 'px-2.5 py-1 text-[11px] font-bold rounded-lg border bg-white text-slate-600 border-slate-300 transition';
+          ? 'px-3 py-1.5 text-[11px] font-bold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200 transition'
+          : 'px-3 py-1.5 text-[11px] font-bold rounded-lg border bg-white text-slate-600 border-slate-300 transition';
       }
     }
 
@@ -1430,7 +1417,6 @@
       rec.start();
     }
 
-    // ==================== 1. 每日 15 分鐘新聞（依 CEFR 等級改寫） ====================
     const SAMPLE_NEWS = [
       { newsId: 'sample_tech_1', category: '科技', title: 'TSMC expands advanced packaging capacity to meet surging AI chip demand', link: '#' },
       { newsId: 'sample_fin_1', category: '金融', title: 'Global markets watch central bank interest rate signals amid steady inflation', link: '#' },
@@ -1791,7 +1777,6 @@
       }
     }
 
-    // ==================== 2. 即時作戰室（依 CEFR 程度出句） ====================
     function selectWarroomPreset(key) {
       state.warroomScenario = key;
       state.warroomSentenceDeck = [];
@@ -1799,8 +1784,8 @@
         const el = document.getElementById('wchip-' + k);
         if (el) {
           el.className = k === key
-            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-            : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            ? 'px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition text-center'
+            : 'px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center';
         }
       });
       const preset = WARROOM_SCENARIOS[key];
@@ -2101,7 +2086,6 @@
       document.getElementById('ai-output').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // ==================== 3. 詞彙庫與 10 題一局分級抽考（150 內建詞＋AI 無限出題） ====================
     async function saveVocabWord(word, zh = '', example = '', source = '練習') {
       const clean = String(word || '').trim();
       if (!clean) return;
@@ -2198,8 +2182,8 @@
     async function startQuizRound(mode) {
       state.quizMode = mode || state.quizMode || 'meaning';
       state.quizScenario = document.getElementById('quiz-scenario-select')?.value || 'all';
-      document.getElementById('qmode-meaning').className = state.quizMode === 'meaning' ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700';
-      document.getElementById('qmode-pronunciation').className = state.quizMode === 'pronunciation' ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700';
+      document.getElementById('qmode-meaning').className = state.quizMode === 'meaning' ? 'px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white text-center' : 'px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 text-center';
+      document.getElementById('qmode-pronunciation').className = state.quizMode === 'pronunciation' ? 'px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white text-center' : 'px-3 py-2 sm:py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 text-center';
 
       const cefr = state.userProfile?.cefr || 'B1';
       const meta = CEFR_META[cefr] || CEFR_META.B1;
@@ -2209,7 +2193,6 @@
       let selected = [];
       let usedAi = false;
 
-      // 若有 API Key 且開啟 AI 無限新題（且不是「僅考我的雲端詞彙庫」），直接請 Gemini 產生 10 個全新分級單字
       if (state.apiKey && state.quizUseAi && state.quizScenario !== 'personal') {
         document.getElementById('quiz-scoreboard').classList.add('hidden');
         stage.innerHTML = `<div class="text-xs text-indigo-600 font-bold py-8">✨ AI 正在為你量身出題（程度：${meta.name}，嚴格避開已考過的單字）...</div>`;
@@ -2251,7 +2234,6 @@
         const pool = getQuizPoolByScenario(state.quizScenario);
         const roundSize = Math.min(10, pool.length);
         const recentSet = new Set(state.quizRecentHistory);
-        // 優先挑「符合目前 CEFR 範圍」且「近期未考過」的單字
         const levelSet = new Set(meta.quizRange);
         const tier1 = shuffleArray(pool.filter(w => !recentSet.has(String(w['單字']).toLowerCase()) && levelSet.has(w['等級'] || 'B1')));
         const tier2 = shuffleArray(pool.filter(w => !recentSet.has(String(w['單字']).toLowerCase()) && !levelSet.has(w['等級'] || 'B1')));
@@ -2449,7 +2431,6 @@
       updateDashboard();
     }
 
-    // ==================== 4. 專業 CEFR 程度測驗引擎（詞彙量＋閱讀＋口說實測） ====================
     function manualChangeCefr() {
       const val = document.getElementById('manual-cefr-select').value;
       const meta = CEFR_META[val] || CEFR_META.B1;
@@ -2483,7 +2464,7 @@
             </div>
             <div class="bg-white p-2.5 rounded-xl border border-violet-100">
               <div class="text-[11px] text-slate-500">🎙️ 口說清晰度</div>
-              <div class="text-base font-black text-amber-600">${p.speakingPct}%</div>
+              <div class="text-base font-black text-amber-600">${p.speakingPct !== null && p.speakingPct !== undefined ? p.speakingPct + '%' : '略過'}</div>
             </div>
           </div>
           <div class="text-xs text-slate-700 leading-relaxed">💡 <b>專屬學習建議：</b>${meta.advice}</div>
@@ -2595,7 +2576,7 @@
             <div class="flex flex-wrap justify-center gap-2.5">
               <button onclick="speakText(\`${q.display.replace(/"/g,'&quot;')}\`)" class="px-4 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">🔊 先聽示範</button>
               <button id="placement-mic-btn" onclick="toggleSpeechRecognition('placement')" class="px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold rounded-xl shadow">🎙️ 按下唸出這句話</button>
-              <button onclick="skipPlacementSpeaking()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl border border-slate-300">略過這題 →</button>
+              <button id="placement-skip-btn" onclick="skipPlacementSpeaking()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl border border-slate-300">略過這題 →</button>
             </div>
             <div id="placement-feedback" class="text-sm font-bold pt-1"></div>
           </div>`;
@@ -2624,6 +2605,13 @@
 
     function evaluatePlacementSpeaking(transcript) {
       const pl = state.placement;
+      if (pl.answered) return;
+      pl.answered = true;
+      const micBtn = document.getElementById('placement-mic-btn');
+      const skipBtn = document.getElementById('placement-skip-btn');
+      if (micBtn) micBtn.disabled = true;
+      if (skipBtn) skipBtn.disabled = true;
+
       const step = pl.steps[pl.idx];
       const targetWords = step.data.sentence.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
       const spokenWords = new Set(transcript.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean));
@@ -2644,8 +2632,8 @@
 
     function skipPlacementSpeaking() {
       const pl = state.placement;
-      const step = pl.steps[pl.idx];
-      pl.speakingScores.push({ pct: 50, weight: step.data.weight, skipped: true });
+      if (pl.answered) return;
+      pl.answered = true;
       nextPlacementStep();
     }
 
@@ -2661,11 +2649,16 @@
 
       const vocabPct = Math.min(100, pl.vocabScore);
       const readingPct = Math.min(100, pl.readingScore);
-      const totalSpeakWeight = pl.speakingScores.reduce((s, x) => s + x.weight, 0) || 100;
-      const speakingPct = Math.round(pl.speakingScores.reduce((s, x) => s + (x.pct * x.weight / totalSpeakWeight), 0));
+      const totalSpeakWeight = pl.speakingScores.reduce((s, x) => s + x.weight, 0);
+      const hasSpeaking = totalSpeakWeight > 0;
+      const speakingPct = hasSpeaking
+        ? Math.round(pl.speakingScores.reduce((s, x) => s + (x.pct * x.weight / totalSpeakWeight), 0))
+        : null;
 
-      // 綜合加權：詞彙 45%、閱讀 30%、口說 25%
-      const overall = Math.round(vocabPct * 0.45 + readingPct * 0.30 + speakingPct * 0.25);
+      // 若略過口說題，改由詞彙 60% + 閱讀 40% 重加權；否則詞彙 45% + 閱讀 30% + 口說 25%
+      const overall = hasSpeaking
+        ? Math.round(vocabPct * 0.45 + readingPct * 0.30 + speakingPct * 0.25)
+        : Math.round(vocabPct * 0.60 + readingPct * 0.40);
 
       let cefr = 'A1';
       let estVocab = 800;
@@ -2675,7 +2668,6 @@
       else if (overall >= 34) { cefr = 'A2'; estVocab = 1500; }
       else { cefr = 'A1'; estVocab = 800; }
 
-      // 根據詞彙分微調預估詞彙量
       estVocab = Math.round(estVocab * (0.85 + (vocabPct / 100) * 0.3));
 
       const profile = { cefr, estVocab, vocabPct, readingPct, speakingPct, overall, testedAt: getNowStr() };
@@ -2701,7 +2693,7 @@
             </div>
             <div class="bg-amber-50 p-3 rounded-xl border border-amber-100">
               <div class="text-[11px] text-slate-500">🎙️ 口說清晰度</div>
-              <div class="text-lg font-black text-amber-700">${speakingPct}%</div>
+              <div class="text-lg font-black text-amber-700">${hasSpeaking ? speakingPct + '%' : '略過'}</div>
             </div>
           </div>
           <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-left text-xs text-slate-700 space-y-1.5">
@@ -2717,7 +2709,6 @@
         </div>`;
     }
 
-    // ==================== 5. 趨勢圖與歷程明細 ====================
     function renderActivityLogs() {
       const filter = document.getElementById('log-filter')?.value || 'ALL';
       const list = state.logs.filter(l => filter === 'ALL' || l['動作類型'] === filter);
@@ -2788,7 +2779,6 @@
       }
     }
 
-    // ==================== 6. 一鍵系統自檢 ====================
     async function runSystemSelfCheck() {
       const box = document.getElementById('self-check-results');
       const btn = document.getElementById('btn-self-check');
@@ -2820,7 +2810,6 @@
       const tempModel = document.getElementById('model-select').value || state.model;
       const tempGas = document.getElementById('gas-url-input').value.trim() || state.gasUrl;
 
-      // 1. GAS
       try {
         if (!tempGas) rows[0].status = '<span class="text-amber-600 font-bold">⚠️ 未設定網址</span>';
         else {
@@ -2833,7 +2822,6 @@
       } catch (e) { rows[0].status = `<span class="text-rose-600 font-bold">❌ 連線錯誤：${e.message}</span>`; }
       renderRows();
 
-      // 2. Gemini API
       try {
         if (!tempKey) rows[1].status = '<span class="text-amber-600 font-bold">⚠️ 未填入 API Key（略過）</span>';
         else {
@@ -2861,7 +2849,6 @@
       } catch (e) { rows[1].status = `<span class="text-rose-600 font-bold">❌ 呼叫失敗：${e.message}</span>`; }
       renderRows();
 
-      // 3. 150-word bank & 10-question dedup
       try {
         const pool = getQuizPoolByScenario('all');
         const travelPool = getQuizPoolByScenario('travel');
@@ -2873,7 +2860,6 @@
       } catch (e) { rows[2].status = `<span class="text-rose-600 font-bold">❌ 錯誤：${e.message}</span>`; }
       renderRows();
 
-      // 4. CEFR Placement engine
       try {
         const pTotal = PLACEMENT_BANK.vocab.length + PLACEMENT_BANK.reading.length + PLACEMENT_BANK.speaking.length;
         const prof = getUserLevelProfile(state.currentUser);
@@ -2883,7 +2869,6 @@
       } catch (e) { rows[3].status = `<span class="text-rose-600 font-bold">❌ 錯誤：${e.message}</span>`; }
       renderRows();
 
-      // 5. TTS / STT
       try {
         const hasTTS = 'speechSynthesis' in window;
         const hasSTT = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -2893,7 +2878,6 @@
       } catch (e) { rows[4].status = `<span class="text-rose-600 font-bold">❌ 錯誤：${e.message}</span>`; }
       renderRows();
 
-      // 6. Camera & Gallery inputs
       try {
         const cam = document.getElementById('photo-camera-input');
         const gal = document.getElementById('photo-gallery-input');
@@ -2909,7 +2893,6 @@
       }
     }
 
-    // ==================== 設定、版本與多使用者管理 ====================
     function openSettingsModal() {
       document.getElementById('api-key-input').value = state.apiKey;
       document.getElementById('model-select').value = state.model;
