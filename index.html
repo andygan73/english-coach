@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
  <meta name="apple-mobile-web-app-capable" content="yes" />
  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
- <title>AI 英文口說教練 v3.6｜家庭分級全能作戰室</title>
+ <title>AI 英文口說教練 v4.0｜家庭分級全能作戰室</title>
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
  <style>
@@ -47,7 +47,7 @@
  <div class="flex items-center gap-1.5 flex-wrap">
  <h1 class="font-bold text-sm sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
  <button onclick="openVersionModal()" title="點擊查看版本更新紀錄" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition shrink-0">
- <span>v3.6</span>
+ <span>v4.0</span>
  <span class="text-[9px] opacity-75">ⓘ</span>
  </button>
  </div>
@@ -371,7 +371,7 @@
  <button onclick="switchVocabSub('myvocab')" id="vsub-myvocab" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition text-center truncate">📖 我的詞彙庫 (<span id="vocab-badge-count">0</span>)</button>
  <button onclick="switchVocabSub('quiz')" id="vsub-quiz" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">📝 10題計分抽考</button>
  <button onclick="switchVocabSub('idioms')" id="vsub-idioms" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">🗣️ 道地俚語</button>
- <button onclick="switchVocabSub('upgrader')" id="vsub-upgrader" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">🔄 老面孔升級</button>
+ <button onclick="switchVocabSub('upgrader')" id="vsub-upgrader" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate">🔄 詞彙升級版</button>
  <button onclick="switchVocabSub('survival')" id="vsub-survival" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 transition text-center truncate col-span-2 sm:col-span-1">🛟 卡關急救包</button>
  </div>
 
@@ -463,7 +463,20 @@
  <div id="idioms-list-container" class="grid gap-3 sm:grid-cols-2"></div>
  </div>
 
- <div id="vbox-upgrader" class="hidden grid gap-3 sm:grid-cols-2"></div>
+ <div id="vbox-upgrader" class="hidden space-y-3">
+ <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+ <div id="upgrader-count-title" class="text-xs font-bold text-slate-700">🔄 詞彙升級版題庫（共 10 組替換詞群）</div>
+ <div class="flex flex-wrap items-center gap-1.5">
+ <button id="btn-save-all-upgrader" onclick="saveAllUpgraderToVocab()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+ 📥 一鍵全部收錄升級詞 (<span id="upgrader-total-words">48</span>)
+ </button>
+ <button id="btn-ai-more-upgrader" onclick="generateMoreUpgraderWithAI()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+ ✨ AI 再出 3 組升級詞
+ </button>
+ </div>
+ </div>
+ <div id="upgrader-list-container" class="grid gap-3 sm:grid-cols-2"></div>
+ </div>
  <div id="vbox-survival" class="hidden space-y-3"></div>
  </section>
 
@@ -604,7 +617,7 @@
  </div>
 
  <div class="flex justify-between items-center pt-2 border-t border-slate-100">
- <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v3.6)</button>
+ <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v4.0)</button>
  <div class="flex gap-2">
  <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
  <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
@@ -639,11 +652,43 @@
  <div class="flex justify-between items-center border-b border-slate-100 pb-3">
  <div>
  <h2 class="font-bold text-lg text-slate-900">📋 版本更新歷程</h2>
- <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v3.6</span>（家庭分級專業版）</p>
+ <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v4.0</span>（家庭分級專業版）</p>
  </div>
  <button onclick="closeVersionModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
  </div>
  <div class="space-y-3 text-xs">
+ <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
+ <div class="flex items-center justify-between">
+ <span class="font-bold text-indigo-800">v4.0（目前版本）</span>
+ <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">v4.0 里程碑版</span>
+ </div>
+ <p class="text-slate-700 leading-relaxed">整合詞彙升級版 16 組替換詞群、一鍵全部收錄升級詞、抽考錯題一鍵全收錄與全站 CEFR 分級聽讀跟讀作戰室。</p>
+ </div>
+ <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
+ <div class="flex items-center justify-between">
+ <span class="font-bold text-indigo-800">v3.10（目前版本）</span>
+ <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">詞彙升級版 16 組</span>
+ </div>
+ <p class="text-slate-700 leading-relaxed">「🔄 詞彙升級版」再擴充 6 組實用替換詞群（協助/升級/說明/取消/聚焦/推測，共 16 組 48 詞），支援一鍵全部收錄、跟讀與 AI 續生。</p>
+ </div>
+ <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
+ <div class="flex items-center justify-between">
+ <span class="font-bold text-indigo-800">v3.9（目前版本）</span>
+ <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">一鍵全收錄升級詞</span>
+ </div>
+ <p class="text-slate-700 leading-relaxed">「🔄 詞彙升級版」新增「📥 一鍵全部收錄升級詞」按鈕，可批次收錄內建與 AI 產出的全部替換詞至雲端詞彙庫並自動去重。</p>
+ </div>
+ <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+ <div class="font-bold text-slate-800">v3.8</div>
+ <p class="text-slate-600 leading-relaxed">更名為「🔄 詞彙升級版」並擴充至 10 組高頻替換詞群，支援單鍵收錄、跟讀與 AI 再出 3 組升級詞。</p>
+ </div>
+ <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
+ <div class="flex items-center justify-between">
+ <span class="font-bold text-indigo-800">v3.8（目前版本）</span>
+ <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">詞彙升級版 10 組</span>
+ </div>
+ <p class="text-slate-700 leading-relaxed">更名為「🔄 詞彙升級版」並擴充至 10 組高頻替換詞群（新增延遲/改進/同意/拒絕/討論/加快 6 組），支援單鍵收錄、跟讀與 AI 無限續生。</p>
+ </div>
  <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
  <div class="flex items-center justify-between">
  <span class="font-bold text-indigo-800">v3.6（目前版本）</span>
@@ -1238,6 +1283,67 @@
  { word: 'promising', zh: '有前景的、樂觀的', ex: 'The early test results look promising.' },
  { word: 'smooth', zh: '順利流暢的', ex: 'The deployment went quite smooth.' }
  ]}
+ ,
+ { basic: 'Delay / Push back', upgrades: [
+ { word: 'postpone', zh: '延後、順延', ex: 'We decided to postpone the release until next Tuesday.' },
+ { word: 'hold off on', zh: '先暫緩、先別急著做', ex: 'Let us hold off on ordering extra parts until Monday.' },
+ { word: 'push back', zh: '往後推遲', ex: 'Supply shortage pushed the schedule back by three days.' }
+ ]},
+ { basic: 'Change / Improve', upgrades: [
+ { word: 'refine', zh: '精煉、微調優化', ex: 'We will refine the error-handling logic this week.' },
+ { word: 'streamline', zh: '精簡、理順流程', ex: 'Automation helped streamline our daily log checks.' },
+ { word: 'tweak', zh: '小幅調整', ex: 'We only need to tweak two parameters to fix this.' }
+ ]},
+ { basic: 'Agree / Say yes', upgrades: [
+ { word: 'align with', zh: '與……達成一致', ex: 'I completely align with your proposal on this.' },
+ { word: 'go along with', zh: '贊同、配合某個做法', ex: 'Let us go along with the team’s plan for now.' },
+ { word: 'sign off on', zh: '核准、拍板定案', ex: 'Management signed off on the updated budget yesterday.' }
+ ]},
+ { basic: 'Refuse / Say no', upgrades: [
+ { word: 'push back on', zh: '提出異議、婉拒不合理要求', ex: 'We pushed back on the tight deadline due to testing risks.' },
+ { word: 'rule out', zh: '排除可能性', ex: 'We cannot rule out a hardware fault yet.' },
+ { word: 'pass on', zh: '婉拒、先跳過', ex: 'We will pass on that option for this trip.' }
+ ]},
+ { basic: 'Talk about / Discuss', upgrades: [
+ { word: 'walk through', zh: '逐一說明、帶過細節', ex: 'Can you walk me through the failure steps?' },
+ { word: 'hash out', zh: '充分討論並敲定', ex: 'Let us hash out the action plan in today’s meeting.' },
+ { word: 'weigh in on', zh: '發表看法、給意見', ex: 'Feel free to weigh in on the schedule before Friday.' }
+ ]},
+ { basic: 'Speed up / Hurry', upgrades: [
+ { word: 'expedite', zh: '加速辦理、加快進度', ex: 'Can we expedite the sample shipment for this client?' },
+ { word: 'ramp up', zh: '逐步拉高產能或投入', ex: 'We are ramping up verification tests before mass production.' },
+ { word: 'pick up the pace', zh: '加快步調', ex: 'We need to pick up the pace this week to stay on track.' }
+ ]} ,
+ { basic: 'Help / Assist', upgrades: [
+ { word: 'facilitate', zh: '促成、協助順利進行', ex: 'Let us facilitate a quick sync between engineering and QA.' },
+ { word: 'pitch in', zh: '搭把手、一起幫忙', ex: 'A couple of teammates pitched in to finish the tests on time.' },
+ { word: 'unblock', zh: '幫……排除卡關', ex: 'I will help unblock the firmware team this afternoon.' }
+ ]},
+ { basic: 'Make better / Upgrade', upgrades: [
+ { word: 'enhance', zh: '強化、提升效能或體驗', ex: 'The new UI enhances readability on mobile screens.' },
+ { word: 'optimize', zh: '最佳化、調校到最好', ex: 'We optimized the query path to cut response time.' },
+ { word: 'level up', zh: '升級、大幅提升水準', ex: 'Daily speaking practice will level up your confidence.' }
+ ]},
+ { basic: 'Explain / Show', upgrades: [
+ { word: 'clarify', zh: '釐清、把話說清楚', ex: 'Let me clarify the scope before we start coding.' },
+ { word: 'demonstrate', zh: '示範、展示運作方式', ex: 'Can you demonstrate how the workaround behaves in staging?' },
+ { word: 'spell out', zh: '把細節講明、寫清楚', ex: 'Please spell out the exact criteria in the spec.' }
+ ]},
+ { basic: 'Cancel / Drop', upgrades: [
+ { word: 'scrap', zh: '取消、放棄舊計畫', ex: 'We decided to scrap the old draft and start fresh.' },
+ { word: 'call off', zh: '取消（會議、活動或行程）', ex: 'They called off the afternoon review due to a conflict.' },
+ { word: 'phase out', zh: '逐步淘汰、退場', ex: 'We are phasing out the legacy script next month.' }
+ ]},
+ { basic: 'Focus on / Pay attention to', upgrades: [
+ { word: 'zero in on', zh: '鎖定、集中火力在', ex: 'Let us zero in on the memory leak first.' },
+ { word: 'hone in on', zh: '精準聚焦於', ex: 'The team honed in on the root cause within an hour.' },
+ { word: 'stay on top of', zh: '緊盯、隨時掌握不漏接', ex: 'I stay on top of incoming RMA tickets every morning.' }
+ ]},
+ { basic: 'Think / Guess', upgrades: [
+ { word: 'reckon', zh: '估計、覺得', ex: 'I reckon it will take another two days to verify.' },
+ { word: 'figure', zh: '推想、認為', ex: 'I figure we should book the hotel early for the trip.' },
+ { word: 'speculate', zh: '推測、揣測', ex: 'Let us not speculate before checking the actual logs.' }
+ ]}
  ];
 
  const IDIOMS_DATA = [
@@ -1358,6 +1464,135 @@
  { phrase: 'fair enough', zh: '有道理、說得通', cat: '旅遊/溝通', level: 'A2', ex: 'Fair enough—let us check the timetable first.' },
  { phrase: 'give it a shot', zh: '試試看、姑且一試', cat: '旅遊/溝通', level: 'A2', ex: 'I have never tried that dish, so I will give it a shot.' }
  ];
+
+ const extraAiUpgrader = [];
+
+ function getAllUpgraderEntries() {
+ const groups = [...extraAiUpgrader, ...UPGRADER_DATA];
+ const entries = [];
+ const seen = new Set();
+ groups.forEach(g => {
+ (g.upgrades || []).forEach(u => {
+ const word = String(u.word || '').trim();
+ if (!word) return;
+ const key = word.toLowerCase();
+ if (!seen.has(key)) {
+ seen.add(key);
+ entries.push({
+ word,
+ zh: String(u.zh || '').trim(),
+ ex: String(u.ex || '').trim(),
+ basic: String(g.basic || '').trim()
+ });
+ }
+ });
+ });
+ return entries;
+ }
+
+ function updateUpgraderBadge() {
+ const totalEl = document.getElementById('upgrader-total-words');
+ if (totalEl) totalEl.innerText = String(getAllUpgraderEntries().length);
+ }
+
+ function renderUpgraderList() {
+ updateUpgraderBadge();
+ const box = document.getElementById('upgrader-list-container');
+ if (!box) return;
+ const combined = [...extraAiUpgrader, ...UPGRADER_DATA];
+ const titleEl = document.getElementById('upgrader-count-title');
+ if (titleEl) titleEl.innerText = `🔄 詞彙升級版題庫（共 ${combined.length} 組替換詞群）`;
+
+ box.innerHTML = combined.map(group => `
+ <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+ <div class="text-xs font-bold text-rose-600">🚫 少用：${group.basic}</div>
+ ${group.upgrades.map(u => `
+ <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+ <div class="flex justify-between items-center">
+ <span class="font-bold text-indigo-700 text-sm">✨ ${u.word} <span class="text-xs font-normal text-slate-500">(${u.zh})</span></span>
+ <div class="flex gap-1.5">
+ <button onclick="saveVocabWord('${String(u.word).replace(/'/g,"\'")}', '${String(u.zh).replace(/'/g,"\'")}', '${String(u.ex).replace(/'/g,"\'")}', '詞彙升級版')" class="text-[11px] bg-sky-50 text-sky-700 px-2 py-1 rounded-lg font-bold">＋收錄</button>
+ <button onclick="setPracticeTarget('${String(u.ex).replace(/'/g,"\'")}', '${String(u.zh).replace(/'/g,"\'")}', '🔄 詞彙升級版')" class="text-[11px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg font-bold">🔊 唸</button>
+ </div>
+ </div>
+ <div class="text-xs text-slate-700">${u.ex}</div>
+ </div>`).join('')}
+ </div>`).join('');
+ }
+
+ async function saveAllUpgraderToVocab() {
+ const entries = getAllUpgraderEntries();
+ if (!entries.length) {
+ return alert('目前詞彙升級版沒有可收錄的詞彙！');
+ }
+ const btn = document.getElementById('btn-save-all-upgrader');
+ if (btn) {
+ btn.disabled = true;
+ btn.innerText = '⏳ 批次收錄中...';
+ }
+ let addedCount = 0;
+ let skippedCount = 0;
+ try {
+ for (const item of entries) {
+ const ok = await saveVocabWord(item.word, item.zh, item.ex, '詞彙升級版', { silent: true, deferRender: true });
+ if (ok) addedCount += 1;
+ else skippedCount += 1;
+ }
+ if (addedCount > 0) {
+ localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
+ updateDashboard();
+ renderVocabList();
+ logActivity('詞彙收錄', `一鍵收錄 ${addedCount} 個詞彙升級版單字`, addedCount);
+ }
+ alert(`✅ 收錄完成！新增 ${addedCount} 個升級詞至詞彙庫${skippedCount ? `（已跳過 ${skippedCount} 個重複）` : ''}。`);
+ } finally {
+ if (btn) {
+ btn.disabled = false;
+ btn.innerHTML = `📥 一鍵全部收錄升級詞 (<span id="upgrader-total-words">${entries.length}</span>)`;
+ }
+ }
+ }
+
+ async function generateMoreUpgraderWithAI() {
+ if (!state.apiKey) {
+ return alert('請先點右上角「⚙️ 設定」輸入 Gemini API Key，即可用 AI 再出 3 組詞彙升級！');
+ }
+ const btn = document.getElementById('btn-ai-more-upgrader');
+ const cefr = state.userProfile?.cefr || 'B1';
+ const existingBasics = [...extraAiUpgrader, ...UPGRADER_DATA].map(g => g.basic).join('、');
+ if (btn) {
+ btn.disabled = true;
+ btn.innerText = '⏳ AI 產生新升級詞中...';
+ }
+ try {
+ const prompt = `你是英文口說教練。請為程度 ${cefr} 的學習者出 3 組「詞彙升級版替換詞群」（不要重複少用詞群：${existingBasics}）。
+每組包含：basic（少用的基礎詞或片語，如 Help / Make better），以及 3 個 upgrades（word、zh 繁體中文意思、ex 自然英文例句）。
+請只回傳 JSON：
+{"groups":[{"basic":"基礎詞","upgrades":[{"word":"進階詞","zh":"中文意思","ex":"自然英文例句"}]}]}`;
+ const res = await callGemini(prompt);
+ const added = (res?.groups || []).filter(g => g.basic && Array.isArray(g.upgrades) && g.upgrades.length >= 2);
+ if (added.length) {
+ added.forEach(g => extraAiUpgrader.unshift({
+ basic: String(g.basic).trim(),
+ upgrades: g.upgrades.slice(0, 3).map(u => ({
+ word: String(u.word || '').trim(),
+ zh: String(u.zh || '').trim(),
+ ex: String(u.ex || '').trim()
+ })).filter(u => u.word && u.zh && u.ex)
+ }));
+ renderUpgraderList();
+ } else {
+ alert('這次沒有產生出新的升級詞群，請再按一次！');
+ }
+ } catch (err) {
+ alert('產生新升級詞失敗：' + err.message);
+ } finally {
+ if (btn) {
+ btn.disabled = false;
+ btn.innerText = '✨ AI 再出 3 組升級詞';
+ }
+ }
+ }
 
  let currentIdiomFilter = 'ALL';
  const extraAiIdioms = [];
@@ -2545,6 +2780,50 @@
  if (!extraAiIdioms.length) {
  return alert('目前還沒有 AI 生成的新俚語！請先按「✨ AI 再出 6 句新俚語」。');
  }
+
+ async function saveAllWrongQuizWordsToVocab() {
+ const list = Array.isArray(state.quizWrongList) ? state.quizWrongList : [];
+ if (!list.length) {
+ return alert('本局沒有錯題可收錄！');
+ }
+ const btn = document.getElementById('btn-save-all-wrong-quiz');
+ if (btn) {
+ btn.disabled = true;
+ btn.innerText = '⏳ 批次收錄錯題中...';
+ }
+ let addedCount = 0;
+ let skippedCount = 0;
+ const seenInBatch = new Set();
+ try {
+ for (const w of list) {
+ const word = String(w['單字'] || '').trim();
+ if (!word) continue;
+ const key = word.toLowerCase();
+ if (seenInBatch.has(key)) {
+ skippedCount += 1;
+ continue;
+ }
+ seenInBatch.add(key);
+ const zh = String(w['中文解釋'] || '').trim();
+ const ex = String(w['例句'] || '').trim();
+ const ok = await saveVocabWord(word, zh, ex, '抽考錯題', { silent: true, deferRender: true });
+ if (ok) addedCount += 1;
+ else skippedCount += 1;
+ }
+ if (addedCount > 0) {
+ localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
+ updateDashboard();
+ renderVocabList();
+ logActivity('詞彙收錄', `一鍵收錄 ${addedCount} 個抽考錯題`, addedCount);
+ }
+ alert(`✅ 錯題收錄完成！新增 ${addedCount} 個單字至詞彙庫${skippedCount ? `（已跳過 ${skippedCount} 個重複）` : ''}。`);
+ } finally {
+ if (btn) {
+ btn.disabled = false;
+ btn.innerHTML = `📥 一鍵全部收錄錯題 (<span id="quiz-wrong-count">${list.length}</span>)`;
+ }
+ }
+ }
  const btn = document.getElementById('btn-save-all-ai-idioms');
  if (btn) {
  btn.disabled = true;
@@ -2852,11 +3131,16 @@
  else if (state.quizScore >= 60) { rank = 'B'; rankMsg = '不錯喔，把錯題複習一下就滿分！'; }
 
  const wrongHtml = state.quizWrongList.length
- ? `<div class="text-left bg-rose-50/70 border border-rose-200 rounded-xl p-3 space-y-2">
- <div class="text-xs font-bold text-rose-700">📌 本局待加強單字（點擊發音並收錄詞彙庫）：</div>
+ ? `<div class="text-left bg-rose-50/70 border border-rose-200 rounded-xl p-3 space-y-2.5">
+ <div class="flex flex-wrap items-center justify-between gap-2">
+ <div class="text-xs font-bold text-rose-700">📌 本局待加強單字（點擊單字發音並收錄，或一鍵全收錄）：</div>
+ <button id="btn-save-all-wrong-quiz" onclick="saveAllWrongQuizWordsToVocab()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition shrink-0">
+ 📥 一鍵全部收錄錯題 (<span id="quiz-wrong-count">${state.quizWrongList.length}</span>)
+ </button>
+ </div>
  <div class="flex flex-wrap gap-1.5">
  ${state.quizWrongList.map(w => `
- <button onclick="saveVocabWord('${String(w['單字']).replace(/'/g,"\\'")}', '${String(w['中文解釋']||'').replace(/'/g,"\\'")}', '${String(w['例句']||'').replace(/'/g,"\\'")}', '抽考錯題')" class="px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-xs font-bold text-slate-800">
+ <button onclick="saveVocabWord('${String(w['單字']).replace(/'/g,"\'")}', '${String(w['中文解釋']||'').replace(/'/g,"\'")}', '${String(w['例句']||'').replace(/'/g,"\'")}', '抽考錯題')" class="px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-xs font-bold text-slate-800">
  🔊 ${w['單字']} <span class="font-normal text-slate-500">(${w['中文解釋']})</span>
  </button>`).join('')}
  </div>
@@ -3450,21 +3734,7 @@
 
  function renderStaticLists() {
  renderIdiomsList();
- document.getElementById('vbox-upgrader').innerHTML = UPGRADER_DATA.map(group => `
- <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
- <div class="text-xs font-bold text-rose-600">🚫 少用：${group.basic}</div>
- ${group.upgrades.map(u => `
- <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
- <div class="flex justify-between items-center">
- <span class="font-bold text-indigo-700 text-sm">✨ ${u.word} <span class="text-xs font-normal text-slate-500">(${u.zh})</span></span>
- <div class="flex gap-1.5">
- <button onclick="saveVocabWord('${u.word}', '${u.zh}', '${u.ex}', '字彙升級')" class="text-[11px] bg-sky-50 text-sky-700 px-2 py-1 rounded-lg font-bold">＋收錄</button>
- <button onclick="setPracticeTarget('${u.ex}', '${u.zh}')" class="text-[11px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg font-bold">🔊 唸</button>
- </div>
- </div>
- <div class="text-xs text-slate-700">${u.ex}</div>
- </div>`).join('')}
- </div>`).join('');
+ renderUpgraderList();
 
  document.getElementById('vbox-survival').innerHTML = SURVIVAL_DATA.map(s => `
  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-2">
