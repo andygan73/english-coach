@@ -1756,13 +1756,22 @@
  ].filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
 
  const extractJsonObj = (rawText) => {
- const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+ const cleaned = String(rawText || '')
+ .replace(/^```(?:json)?\s*/i, '')
+ .replace(/```\s*$/i, '')
+ .trim();
  const start = cleaned.indexOf('{');
  const end = cleaned.lastIndexOf('}');
- if (start >= 0 && end > start) {
- return JSON.parse(cleaned.slice(start, end + 1));
+ const candidate = (start >= 0 && end > start) ? cleaned.slice(start, end + 1) : cleaned;
+ try {
+ return JSON.parse(candidate);
+ } catch (_) {
+ // 修復模型在 JSON 字串中未跳脫的控制字元（如換行、Tab）或尾隨逗號
+ const sanitized = candidate
+ .replace(/[\u0000-\u001F]+/g, ch => ch === '\n' ? '\\n' : (ch === '\r' ? '\\r' : (ch === '\t' ? '\\t' : '')))
+ .replace(/,\s*([}\]])/g, '$1');
+ return JSON.parse(sanitized);
  }
- return JSON.parse(cleaned);
  };
 
  let lastErr = null;
