@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
  <meta name="apple-mobile-web-app-capable" content="yes" />
  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
- <title>AI 英文口說教練 v4.2｜家庭分級全能作戰室</title>
+ <title>AI 英文口說教練 v4.1｜家庭分級全能作戰室</title>
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
  <style>
@@ -47,7 +47,7 @@
  <div class="flex items-center gap-1.5 flex-wrap">
  <h1 class="font-bold text-sm sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
  <button onclick="openVersionModal()" title="點擊查看版本更新紀錄" class="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition shrink-0">
- <span>v4.2</span>
+ <span>v4.1</span>
  <span class="text-[9px] opacity-75">ⓘ</span>
  </button>
  </div>
@@ -71,10 +71,10 @@
  <!-- 右側操作按鈕 -->
  <div class="flex items-center gap-1.5 shrink-0">
  <button onclick="openUserModal()" id="user-pill-btn" class="px-2 py-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition flex items-center gap-1">
- <span>👤</span><span id="current-user-label" class="max-w-[54px] truncate">Andy</span>
+ <span>👤</span><span id="current-user-label" class="max-w-[72px] truncate">Andy</span>
  <span id="header-cefr-badge" class="px-1.5 py-0.5 text-[10px] bg-emerald-600 text-white rounded font-black">B1</span>
  </button>
- <button onclick="toggleSpeed()" class="px-2 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition whitespace-nowrap">
+ <button onclick="toggleSpeed()" class="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition whitespace-nowrap">
  🔊 <span id="speed-label">1.0x</span>
  </button>
  <button onclick="openSettingsModal()" class="px-2 py-1.5 text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition whitespace-nowrap">
@@ -96,7 +96,7 @@
  </div>
  <div class="bg-slate-800/90 rounded-lg py-1.5 px-1 min-w-0">
  <div class="text-[10px] text-slate-400 truncate">今日開口</div>
- <div class="text-xs sm:text-base font-bold text-amber-400 whitespace-nowrap"><span id="stat-spoken">0</span><span class="text-[10px] font-normal text-slate-400"> 句</span></div>
+ <div class="text-xs sm:text-base font-bold text-amber-400 whitespace-nowrap"><span id="stat-spoken">0</span><span class="text-[10px] font-normal text-slate-400">/5句</span> <span id="stat-active" class="text-[10px] font-normal text-amber-200">0/3詞</span></div>
  </div>
  <div class="bg-slate-800/90 rounded-lg py-1.5 px-1 min-w-0">
  <div class="text-[10px] text-slate-400 truncate">詞彙 / 準確率</div>
@@ -134,24 +134,24 @@
  </div>
 
  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
- <div class="md:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+ <div class="order-2 md:order-1 md:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
  <div class="flex items-center justify-between">
  <h3 class="font-bold text-sm text-slate-800">待播新聞佇列（未重複）</h3>
  <span id="news-queue-count" class="text-xs text-slate-400">0 則</span>
  </div>
- <div id="news-list-container" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+ <div id="news-list-container" class="space-y-2 max-h-[260px] md:max-h-[520px] overflow-y-auto pr-1">
  <div class="text-xs text-slate-400 py-6 text-center">點擊上方「抓最新未讀新聞」開始今日 15 分鐘聽讀</div>
  </div>
  </div>
 
- <div class="md:col-span-7 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+ <div class="order-1 md:order-2 md:col-span-7 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
  <div class="flex items-start justify-between gap-2">
  <div>
  <div class="flex items-center gap-1.5 flex-wrap">
  <span id="active-news-cat" class="text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">尚未選取新聞</span>
  <span id="active-news-mode-badge" class="hidden text-[11px] font-bold px-2 py-0.5 bg-violet-100 text-violet-700 rounded">📖 深度全文模式</span>
  </div>
- <h3 id="active-news-title" class="font-bold text-base text-slate-900 mt-1.5">請從清單選擇一則新聞，或點「下一則」自動開始</h3>
+ <h3 id="active-news-title" class="font-bold text-base text-slate-900 mt-1.5 break-words">請從清單選擇一則新聞，或點「下一則」自動開始</h3>
  </div>
  <a id="active-news-link" href="#" target="_blank" rel="noopener" class="hidden shrink-0 text-xs text-indigo-600 hover:underline font-bold">原文 ↗</a>
  </div>
@@ -192,7 +192,7 @@
  <div id="news-context-text" class="text-xs sm:text-sm text-slate-800 leading-relaxed"></div>
  </div>
 
- <div id="news-subtitles" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+ <div id="news-subtitles" class="space-y-2.5 md:max-h-[420px] md:overflow-y-auto md:pr-1">
  <div class="text-xs text-slate-400 text-center py-8">選取新聞後，AI 會依你的程度自動整理成英文短句與繁體中文字幕，點擊任一句即可單句重聽。</div>
  </div>
 
@@ -329,7 +329,7 @@
  <div id="ai-output" class="space-y-4"></div>
  </div>
 
- <div class="md:col-span-5 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 lg:sticky lg:top-36">
+ <div id="practice-card" class="md:col-span-5 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 md:sticky md:top-36 scroll-mt-32">
  <div class="flex items-center justify-between gap-2">
  <h3 class="font-bold text-sm text-slate-800">🎤 無壓力開口跟讀區</h3>
  <div class="flex items-center gap-1.5">
@@ -354,11 +354,15 @@
  </button>
  </div>
  <div id="stt-result-box" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs sm:text-sm space-y-1.5">
- <div class="text-[11px] text-emerald-700 font-bold">系統聽到的內容：</div>
- <div id="stt-transcript" class="text-slate-900 font-medium"></div>
- <div class="flex items-center justify-between gap-2 pt-1">
+ <div class="text-[11px] text-slate-600 font-bold">逐字比對（綠＝有唸到、紅＝再加強）：</div>
+ <div id="stt-diff" class="text-sm sm:text-base font-bold leading-relaxed"></div>
+ <div class="text-[11px] text-slate-500">系統聽到：<span id="stt-transcript" class="text-slate-800 font-medium"></span></div>
+ <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
  <div id="stt-feedback" class="text-xs text-emerald-600 font-bold"></div>
- <button onclick="generateNextPracticeSentence()" class="px-2.5 py-1 bg-indigo-600 text-white text-[11px] font-bold rounded-lg shrink-0">下一句 →</button>
+ <div class="flex gap-1.5 shrink-0">
+ <button onclick="toggleSpeechRecognition('practice')" class="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 text-[11px] font-bold rounded-lg">🔁 再唸一次</button>
+ <button onclick="generateNextPracticeSentence()" class="px-2.5 py-1 bg-indigo-600 text-white text-[11px] font-bold rounded-lg">下一句 →</button>
+ </div>
  </div>
  </div>
  </div>
@@ -488,7 +492,7 @@
  <h2 class="font-bold text-base sm:text-lg text-slate-900">🎯 專業英語程度定級測驗（CEFR A1–C1）</h2>
  <span id="level-card-badge" class="text-xs font-black px-2.5 py-0.5 bg-violet-100 text-violet-700 rounded-full">目前：B1 進階</span>
  </div>
- <p class="text-xs text-slate-500">透過「詞彙階梯（6 題）＋閱讀理解（2 題）＋口說實測（2 題）」精準判斷程度與詞彙量，測完自動套用到全站出題、新聞與作戰室難度。</p>
+ <p class="text-xs text-slate-500">透過「詞彙階梯（6 題）＋閱讀理解（2 題）＋口說實測（2 題）」快速推估程度與詞彙量，測完自動套用到全站出題、新聞與作戰室難度。</p>
  </div>
  <div class="flex items-center gap-2 w-full sm:w-auto">
  <label class="text-xs font-bold text-slate-600 shrink-0">手動微調：</label>
@@ -586,8 +590,8 @@
  </nav>
 
  <!-- ==================== 彈窗 1：API 與雲端後端設定 ==================== -->
- <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
- <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+ <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4">
+ <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-xl max-h-[88vh] overflow-y-auto">
  <div class="flex justify-between items-center">
  <h2 class="font-bold text-lg text-slate-900">⚙️ 系統與雲端連線設定</h2>
  <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
@@ -617,7 +621,7 @@
  </div>
 
  <div class="flex justify-between items-center pt-2 border-t border-slate-100">
- <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v4.2)</button>
+ <button onclick="closeSettingsModal(); openVersionModal();" class="text-xs font-bold text-indigo-600 hover:underline">📋 查看版本更新紀錄 (v4.1)</button>
  <div class="flex gap-2">
  <button onclick="closeSettingsModal()" class="px-3 py-2 text-xs text-slate-500 font-bold">取消</button>
  <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl">儲存並連線</button>
@@ -627,8 +631,8 @@
  </div>
 
  <!-- ==================== 彈窗 2：多使用者切換 / 新增帳號 ==================== -->
- <div id="user-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
- <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+ <div id="user-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4">
+ <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-xl max-h-[88vh] overflow-y-auto">
  <div class="flex justify-between items-center">
  <h2 class="font-bold text-lg text-slate-900">👤 切換 / 管理家庭成員帳號</h2>
  <button onclick="closeUserModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
@@ -639,7 +643,7 @@
  <div class="text-xs font-bold text-slate-700">＋ 新增家庭成員（如老婆、兒子、女兒）</div>
  <div class="grid grid-cols-2 gap-2">
  <input type="text" id="new-user-name" placeholder="名稱 (如 媽媽 / 兒子)" class="p-2 border border-slate-300 rounded-xl text-xs" />
- <input type="password" id="new-user-pin" maxlength="6" placeholder="PIN碼 (如 1234)" class="p-2 border border-slate-300 rounded-xl text-xs" />
+ <input type="password" id="new-user-pin" maxlength="6" placeholder="PIN 碼（4～6 位數字）" inputmode="numeric" class="p-2 border border-slate-300 rounded-xl text-xs" />
  </div>
  <button onclick="createNewUser()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">建立並登入</button>
  </div>
@@ -647,92 +651,46 @@
  </div>
 
  <!-- ==================== 彈窗 3：版本演進紀錄 ==================== -->
- <div id="version-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
- <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+ <div id="version-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center sm:p-4">
+ <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-xl max-h-[88vh] overflow-y-auto">
  <div class="flex justify-between items-center border-b border-slate-100 pb-3">
  <div>
  <h2 class="font-bold text-lg text-slate-900">📋 版本更新歷程</h2>
- <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v4.2</span>（家庭分級專業版）</p>
+ <p class="text-xs text-slate-500">目前部署版本：<span class="font-bold text-indigo-600">v4.1</span>（家庭分級專業版）</p>
  </div>
  <button onclick="closeVersionModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
  </div>
- <div class="space-y-3 text-xs">
- <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
- <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v4.2（目前版本）</span>
- <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">v4.2 穩定版</span>
- </div>
- <p class="text-slate-700 leading-relaxed">修正新聞摘要與 AI 朗讀全文的選取/朗讀競態、加入 HTTP 503/429 自動退避重試與模型備援，並提升至 v4.2。</p>
- </div>
+ <div class="space-y-2.5 text-xs">
  <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
  <div class="flex items-center justify-between">
  <span class="font-bold text-indigo-800">v4.1</span>
- <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">v4.1 更新版</span>
+ <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">目前版本</span>
  </div>
- <p class="text-slate-700 leading-relaxed">新聞重新整理改為持續滾新與亂數洗牌，並正式升級至 v4.1 版本。</p>
- </div>
- <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
- <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v4.0</span>
- <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">v4.0 里程碑版</span>
- </div>
- <p class="text-slate-700 leading-relaxed">整合詞彙升級版 16 組替換詞群、一鍵全部收錄升級詞、抽考錯題一鍵全收錄與全站 CEFR 分級聽讀跟讀作戰室。</p>
- </div>
- <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
- <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v3.10（目前版本）</span>
- <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">詞彙升級版 16 組</span>
- </div>
- <p class="text-slate-700 leading-relaxed">「🔄 詞彙升級版」再擴充 6 組實用替換詞群（協助/升級/說明/取消/聚焦/推測，共 16 組 48 詞），支援一鍵全部收錄、跟讀與 AI 續生。</p>
- </div>
- <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
- <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v3.9（目前版本）</span>
- <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">一鍵全收錄升級詞</span>
- </div>
- <p class="text-slate-700 leading-relaxed">「🔄 詞彙升級版」新增「📥 一鍵全部收錄升級詞」按鈕，可批次收錄內建與 AI 產出的全部替換詞至雲端詞彙庫並自動去重。</p>
+ <ul class="text-slate-700 leading-relaxed list-disc pl-4 space-y-0.5">
+ <li>跟讀改為逐字比對：顯示吻合度與紅綠標示，60% 以上才計入今日開口，並自動解鎖「主動詞彙」</li>
+ <li>頂部改顯示每日目標「5 句 / 3 詞」；趨勢圖改用實際聽讀時間</li>
+ <li>每位家人本機資料各自獨立；學習歷程同步雲端，換裝置也找得回程度</li>
+ <li>修正「一鍵收錄錯題」無反應、含撇號的 AI 內容按鈕失效、發音抽考誤判</li>
+ <li>批次收錄改限速上傳；照片只存本機時改存縮圖，避免塞爆空間</li>
+ <li>內建句子改用口語縮寫（Let's / I'm / don't）並修正數個例句</li>
+ <li>手機版：新聞播放器移到最上面、彈窗改為底部抽屜、按「跟讀」自動捲到練習區</li>
+ </ul>
  </div>
  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
- <div class="font-bold text-slate-800">v3.8</div>
- <p class="text-slate-600 leading-relaxed">更名為「🔄 詞彙升級版」並擴充至 10 組高頻替換詞群，支援單鍵收錄、跟讀與 AI 再出 3 組升級詞。</p>
- </div>
- <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
- <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v3.8（目前版本）</span>
- <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">詞彙升級版 10 組</span>
- </div>
- <p class="text-slate-700 leading-relaxed">更名為「🔄 詞彙升級版」並擴充至 10 組高頻替換詞群（新增延遲/改進/同意/拒絕/討論/加快 6 組），支援單鍵收錄、跟讀與 AI 無限續生。</p>
- </div>
- <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
- <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v3.6（目前版本）</span>
- <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">一鍵全收錄</span>
- </div>
- <p class="text-slate-700 leading-relaxed">「🗣️ 道地俚語」新增「📥 一鍵全部收錄 AI 俚語」按鈕，可將目前產出的 AI 俚語批次收錄至雲端詞彙庫並自動去重。</p>
+ <div class="font-bold text-slate-800">v4.0</div>
+ <p class="text-slate-600 leading-relaxed">詞彙升級版擴充至 16 組 48 詞、抽考錯題一鍵收錄、全站 CEFR 分級聽讀跟讀。</p>
  </div>
  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
- <div class="font-bold text-slate-800">v3.5</div>
- <p class="text-slate-600 leading-relaxed">「🗣️ 道地俚語」擴充至 100 句高頻母語俚語（4 大分類各 25 句），並支援 AI 無限續生。</p>
+ <div class="font-bold text-slate-800">v3.6 – v3.10</div>
+ <p class="text-slate-600 leading-relaxed">詞彙升級版（10 → 16 組）、AI 俚語與升級詞一鍵全收錄並自動去重。</p>
  </div>
  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
- <div class="font-bold text-slate-800">v3.4</div>
- <p class="text-slate-600 leading-relaxed">「🗣️ 道地俚語」擴充至 60 句高頻母語俚語，並新增「✨ AI 再出 6 句新俚語」按鈕。</p>
+ <div class="font-bold text-slate-800">v3.3 – v3.5</div>
+ <p class="text-slate-600 leading-relaxed">新增「道地俚語」子分頁，擴充至 100 句並支援 AI 無限續生。</p>
  </div>
  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
- <div class="font-bold text-slate-800">v3.3</div>
- <p class="text-slate-600 leading-relaxed">新增「🗣️ 道地俚語」子分頁，支援單鍵發音、送入跟讀區、一鍵收錄詞彙庫，並納入抽考題庫。</p>
- </div>
- <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
- <div class="font-bold text-slate-800">v3.2</div>
- <p class="text-slate-600 leading-relaxed">作戰室新增「⚡ 即時翻譯」子模式：支援中英雙向切換、打字/語音停頓自動翻譯、自動朗讀譯文、送入跟讀區與一鍵複製。</p>
- </div>
- <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
- <div class="font-bold text-slate-800">v3.1</div>
- <p class="text-slate-600 leading-relaxed">優化手機端排版：詞彙分頁 4 個按鈕改為整齊 2×2 對稱網格、新增單字欄位直向自適應不擠壓、頂部 4 格數據列單行不截斷，並修補程度測驗口說題防重複計分與略過重加權。</p>
- </div>
- <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
- <div class="font-bold text-slate-800">v3.0</div>
- <p class="text-slate-600 leading-relaxed">新增「🎯 程度測驗」分頁、全站依 CEFR 等級調整難度、內建 150 詞分級題庫＋AI 無限出題。</p>
+ <div class="font-bold text-slate-800">v3.0 – v3.2</div>
+ <p class="text-slate-600 leading-relaxed">新增程度測驗與全站 CEFR 難度、150 詞分級題庫、作戰室即時雙向翻譯、手機排版優化。</p>
  </div>
  </div>
  <div class="flex justify-end pt-1">
@@ -762,7 +720,7 @@
  { en: 'We have completed ninety percent of the tasks and are now in final verification.', zh: '我們已經完成九成任務，目前進入最後驗證階段。' },
  { en: 'Could you walk me through the main risks you see in this timeline?', zh: '你可以帶我順一下你在這個時程中看到的主要風險嗎？' },
  { en: 'Instead of delaying the whole project, we can roll out this feature in phase two.', zh: '與其延後整個專案，我們可以把這個功能放到第二階段上線。' },
- { en: 'Let us table this topic for now and circle back after we get more data.', zh: '這個議題我們先暫緩，等拿到更多數據後再回來討論。' },
+ { en: 'Let\'s table this topic for now and circle back after we get more data.', zh: '這個議題我們先暫緩，等拿到更多數據後再回來討論。' },
  { en: 'I will follow up with the vendor today and keep everyone posted by email.', zh: '我今天會跟供應商追蹤，並用信件隨時同步大家最新進度。' },
  { en: 'Before we wrap up, does anyone have any other blockers to flag?', zh: '在結束會議前，還有人有其他卡關點要提出嗎？' }
  ]
@@ -778,7 +736,7 @@
  { en: 'Could you share the exact reproduction steps and firmware version from the site?', zh: '可以提供現場確切的重現步驟和韌體版本嗎？' },
  { en: 'The stress test passed overnight with zero failures across all test units.', zh: '所有測試機台經過整晚的壓力測試，零失敗全數通過。' },
  { en: 'We need to verify backward compatibility before pushing this build to production.', zh: '在把這個版本推上量產前，我們需要驗證向下相容性。' },
- { en: 'Let us narrow down whether this is a hardware defect or a driver issue.', zh: '我們先縮小範圍，確認這是硬體瑕疵還是驅動程式問題。' }
+ { en: 'Let\'s narrow down whether this is a hardware defect or a driver issue.', zh: '我們先縮小範圍，確認這是硬體瑕疵還是驅動程式問題。' }
  ]
  },
  travel: {
@@ -788,7 +746,7 @@
  { en: 'Could I get an iced oat milk latte with less ice, please?', zh: '請問可以給我一杯少冰的燕麥奶拿鐵嗎？' },
  { en: 'Hi, I have a reservation under my name for three nights.', zh: '你好，我有訂房，訂房大名是我的名字，共住三晚。' },
  { en: 'Is it possible to check in early, or could we leave our luggage here?', zh: '請問可以提早入住嗎？或者我們可以先寄放行李嗎？' },
- { en: 'What is your most popular local dish here? We would love to try it.', zh: '這裡最受歡迎的招牌菜是什麼？我們很想試試看。' },
+ { en: 'What\'s your most popular local dish here? We would love to try it.', zh: '這裡最受歡迎的招牌菜是什麼？我們很想試試看。' },
  { en: 'Excuse me, could we have the check when you have a moment?', zh: '不好意思，方便的時候可以幫我們結帳嗎？' },
  { en: 'Does this rental car include full insurance and airport drop-off?', zh: '這台租車有包含全險和機場還車服務嗎？' },
  { en: 'Could you point me toward the nearest subway station from here?', zh: '請問可以指一下從這裡去最近地鐵站的方向嗎？' },
@@ -804,9 +762,9 @@
  { en: 'I love going camping with friends whenever the weather is nice.', zh: '只要天氣好，我超喜歡跟朋友一起去露營。' },
  { en: 'That sounds awesome! How long have you been into that hobby?', zh: '聽起來太棒了！你迷上這個興趣多久了？' },
  { en: 'Long time no see! How have things been going on your end?', zh: '好久不見！你那邊最近一切都還好嗎？' },
- { en: 'I am trying to practice speaking English for fifteen minutes every day.', zh: '我最近試著每天練習講英文十五分鐘。' },
+ { en: 'I\'m trying to practice speaking English for fifteen minutes every day.', zh: '我最近試著每天練習講英文十五分鐘。' },
  { en: 'If you ever visit Taiwan, you definitely have to check out the night markets.', zh: '如果你有機會來台灣，一定要去逛逛夜市。' },
- { en: 'It was really great catching up with you. Let us grab coffee again soon!', zh: '跟你敘舊真的很開心，改天再約喝咖啡！' }
+ { en: 'It was really great catching up with you. Let\'s grab coffee again soon!', zh: '跟你敘舊真的很開心，改天再約喝咖啡！' }
  ]
  },
  school: {
@@ -818,7 +776,7 @@
  { en: 'After school, I usually play basketball with my classmates.', zh: '放學後我通常會跟同學一起打籃球。' },
  { en: 'Excuse me, how much is this notebook?', zh: '不好意思，請問這本筆記本多少錢？' },
  { en: 'We are going camping with our family this weekend.', zh: '我們這個週末要跟家人一起去露營。' },
- { en: 'Could you speak a little slower, please? I am still learning English.', zh: '請問可以講慢一點嗎？我還在學英文。' },
+ { en: 'Could you speak a little slower, please? I\'m still learning English.', zh: '請問可以講慢一點嗎？我還在學英文。' },
  { en: 'I forgot my water bottle in the classroom. Let me go get it.', zh: '我把水壺忘在教室了，我去拿一下。' },
  { en: 'Nice to meet you! Where are you from?', zh: '很高興認識你！你從哪裡來？' }
  ]
@@ -829,29 +787,29 @@
  sentences: [
  { en: 'Good morning everyone. Today I would like to walk you through our Q3 results.', zh: '大家早安，今天我想帶大家看一遍我們第三季的成果。' },
  { en: 'As you can see on this slide, efficiency improved by twenty percent.', zh: '如這張投影片所示，效率提升了百分之二十。' },
- { en: 'That is a great question. Let me break it down into two main points.', zh: '這是一個很好的問題，讓我拆成兩個重點來說明。' },
- { en: 'I do not have the exact number off the top of my head, but I will send it right after.', zh: '我手邊一時沒有確切數字，會後馬上補寄給你。' },
- { en: 'Let us shift gears and look at our roadmap for the next six months.', zh: '我們換個主題，來看看接下來半年的規劃藍圖。' },
+ { en: 'That\'s a great question. Let me break it down into two main points.', zh: '這是一個很好的問題，讓我拆成兩個重點來說明。' },
+ { en: 'I don\'t have the exact number off the top of my head, but I will send it right after.', zh: '我手邊一時沒有確切數字，會後馬上補寄給你。' },
+ { en: 'Let\'s shift gears and look at our roadmap for the next six months.', zh: '我們換個主題，來看看接下來半年的規劃藍圖。' },
  { en: 'To summarize, our top priority is reliability and faster turnaround time.', zh: '總結來說，我們的首要目標是穩定度與更快的處理週期。' },
  { en: 'I see your point, though from an engineering perspective we need extra buffer.', zh: '我理解你的觀點，不過從工程角度來看我們需要額外緩衝。' },
- { en: 'Thank you for your time. I am happy to take any questions you might have.', zh: '感謝大家的時間，接下來很樂意回答各位的問題。' }
+ { en: 'Thank you for your time. I\'m happy to take any questions you might have.', zh: '感謝大家的時間，接下來很樂意回答各位的問題。' }
  ]
  }
  };
 
  const SCENARIO_VOCAB_BANK = {
  travel: [
- { word: 'passport', zh: '護照', level: 'A1', example: 'Do not forget to bring your passport.' },
+ { word: 'passport', zh: '護照', level: 'A1', example: 'Don\'t forget to bring your passport.' },
  { word: 'luggage', zh: '行李', level: 'A1', example: 'Where can I pick up my luggage?' },
  { word: 'ticket', zh: '票券、機票', level: 'A1', example: 'I booked two train tickets online.' },
  { word: 'hotel', zh: '飯店、旅館', level: 'A1', example: 'Our hotel is close to the station.' },
  { word: 'menu', zh: '菜單', level: 'A1', example: 'Could I see the English menu, please?' },
- { word: 'map', zh: '地圖', level: 'A1', example: 'Let us check the subway map.' },
+ { word: 'map', zh: '地圖', level: 'A1', example: 'Let\'s check the subway map.' },
  { word: 'reservation', zh: '預約、訂房/訂位', level: 'A2', example: 'We have a reservation for four at 7 PM.' },
  { word: 'boarding pass', zh: '登機證', level: 'A2', example: 'Keep your boarding pass ready at the gate.' },
  { word: 'shuttle', zh: '接駁車', level: 'A2', example: 'The hotel offers a free airport shuttle.' },
  { word: 'check out', zh: '退房、結帳', level: 'A2', example: 'What time do we need to check out?' },
- { word: 'takeout', zh: '外帶食物', level: 'A2', example: 'Let us get takeout and eat at the hotel.' },
+ { word: 'takeout', zh: '外帶食物', level: 'A2', example: 'Let\'s get takeout and eat at the hotel.' },
  { word: 'receipt', zh: '收據、發票', level: 'A2', example: 'Could I have a receipt, please?' },
  { word: 'souvenir', zh: '紀念品、伴手禮', level: 'A2', example: 'We bought local snacks as souvenirs.' },
  { word: 'depart', zh: '出發、起飛', level: 'A2', example: 'Our flight departs at 8:30 AM.' },
@@ -875,7 +833,7 @@
  school: [
  { word: 'homework', zh: '家庭作業', level: 'A1', example: 'I finished my math homework before dinner.' },
  { word: 'classmate', zh: '同班同學', level: 'A1', example: 'She is my best classmate at school.' },
- { word: 'library', zh: '圖書館', level: 'A1', example: 'Let us study together in the library.' },
+ { word: 'library', zh: '圖書館', level: 'A1', example: 'Let\'s study together in the library.' },
  { word: 'notebook', zh: '筆記本', level: 'A1', example: 'Write the new words in your notebook.' },
  { word: 'breakfast', zh: '早餐', level: 'A1', example: 'What did you eat for breakfast today?' },
  { word: 'playground', zh: '操場、遊戲場', level: 'A1', example: 'The kids are running on the playground.' },
@@ -890,17 +848,17 @@
  { word: 'improve', zh: '進步、改善', level: 'A2', example: 'Reading every day helps improve your vocabulary.' },
  { word: 'confident', zh: '有自信的', level: 'A2', example: 'Speak loud and stay confident.' },
  { word: 'explain', zh: '解釋、說明', level: 'A2', example: 'Can you explain this math question to me?' },
- { word: 'celebrate', zh: '慶祝', level: 'A2', example: 'Let us celebrate your birthday this Sunday.' },
+ { word: 'celebrate', zh: '慶祝', level: 'A2', example: 'Let\'s celebrate your birthday this Sunday.' },
  { word: 'encourage', zh: '鼓勵', level: 'B1', example: 'Teachers encourage students to ask questions.' },
  { word: 'curious', zh: '好奇的', level: 'B1', example: 'Children are naturally curious about dinosaurs.' },
- { word: 'creative', zh: '有創意的', level: 'B1', example: 'That is a very creative art project.' },
+ { word: 'creative', zh: '有創意的', level: 'B1', example: 'That\'s a very creative art project.' },
  { word: 'concentrate', zh: '專心、集中注意力', level: 'B1', example: 'Turn off the TV so you can concentrate.' },
  { word: 'assignment', zh: '指定作業、任務', level: 'B1', example: 'The science assignment is due on Friday.' },
  { word: 'teamwork', zh: '團隊合作', level: 'B1', example: 'Good teamwork helped us win the game.' },
  { word: 'independent', zh: '獨立的', level: 'B1', example: 'She is learning to be more independent.' },
  { word: 'discipline', zh: '自律、紀律', level: 'B2', example: 'Daily study requires patience and discipline.' },
  { word: 'comprehension', zh: '理解力', level: 'B2', example: 'Listening comprehension improves with daily news.' },
- { word: 'motivation', zh: '動機、動力', level: 'B2', example: 'Games increase kids motivation to learn.' },
+ { word: 'motivation', zh: '動機、動力', level: 'B2', example: 'Games boost kids\' motivation to learn.' },
  { word: 'proficiency', zh: '熟練度、精通程度', level: 'C1', example: 'Her English proficiency improved remarkably.' },
  { word: 'articulate', zh: '清楚表達的', level: 'C1', example: 'He can articulate his ideas clearly in English.' }
  ],
@@ -914,7 +872,7 @@
  { word: 'catch up', zh: '敘舊、聊聊近況', level: 'A2', example: 'It was great catching up with you!' },
  { word: 'chill out', zh: '放鬆、放空休息', level: 'A2', example: 'I just want to chill out at the campsite.' },
  { word: 'recommend', zh: '推薦', level: 'A2', example: 'Can you recommend a good ramen shop nearby?' },
- { word: 'hang out', zh: '出來聚聚、閒晃', level: 'A2', example: 'Let us hang out sometime next month.' },
+ { word: 'hang out', zh: '出來聚聚、閒晃', level: 'A2', example: 'Let\'s hang out sometime next month.' },
  { word: 'convenient', zh: '方便的', level: 'A2', example: 'Let me know whatever time is convenient for you.' },
  { word: 'crowded', zh: '擁擠的', level: 'A2', example: 'The night market gets crowded on Saturdays.' },
  { word: 'neighbor', zh: '鄰居', level: 'A2', example: 'We brought some fruit to our new neighbor.' },
@@ -923,9 +881,9 @@
  { word: 'renovation', zh: '裝潢、翻修工程', level: 'B1', example: 'Our home renovation took three months.' },
  { word: 'recharge', zh: '充電、恢復精力', level: 'B1', example: 'Spending time in nature helps me recharge.' },
  { word: 'atmosphere', zh: '氣氛、氛圍', level: 'B1', example: 'This coffee shop has a really cozy atmosphere.' },
- { word: 'go-to', zh: '首選、最常點/最愛去的', level: 'B1', example: 'What is your go-to drink at this cafe?' },
+ { word: 'go-to', zh: '首選、最常點/最愛去的', level: 'B1', example: 'What\'s your go-to drink at this cafe?' },
  { word: 'promising', zh: '有前景的、樂觀的', level: 'B1', example: 'The weather forecast looks promising this weekend.' },
- { word: 'solid', zh: '扎實可靠的、很棒的', level: 'B1', example: 'That is a solid plan for our family trip.' },
+ { word: 'solid', zh: '扎實可靠的、很棒的', level: 'B1', example: 'That\'s a solid plan for our family trip.' },
  { word: 'appreciate', zh: '感謝、欣賞', level: 'B1', example: 'I really appreciate your help with the setup.' },
  { word: 'cozy', zh: '溫馨舒適的', level: 'B1', example: 'The living room feels warm and cozy.' },
  { word: 'spontaneous', zh: '即興的、說走就走的', level: 'B2', example: 'We took a spontaneous weekend trip to Tainan.' },
@@ -940,33 +898,33 @@
  { word: 'update', zh: '更新進度', level: 'A2', example: 'Let me give you a quick update.' },
  { word: 'confirm', zh: '確認', level: 'A2', example: 'Please confirm the meeting time by email.' },
  { word: 'deadline', zh: '截止日期', level: 'A2', example: 'Can we meet the Friday deadline?' },
- { word: 'discuss', zh: '討論', level: 'A2', example: 'Let us discuss the budget next.' },
+ { word: 'discuss', zh: '討論', level: 'A2', example: 'Let\'s discuss the budget next.' },
  { word: 'summary', zh: '摘要、總結', level: 'A2', example: 'I will send a short summary after the call.' },
  { word: 'feedback', zh: '回饋、意見', level: 'A2', example: 'Thank you for your valuable feedback.' },
  { word: 'milestone', zh: '里程碑、重要階段', level: 'B1', example: 'We hit our Q3 milestone ahead of schedule.' },
- { word: 'agenda', zh: '議程、討論清單', level: 'B1', example: 'Let us stick to the agenda to finish on time.' },
+ { word: 'agenda', zh: '議程、討論清單', level: 'B1', example: 'Let\'s stick to the agenda to finish on time.' },
  { word: 'align', zh: '對齊共識、協調一致', level: 'B1', example: 'We need to align with the sales team.' },
  { word: 'blocker', zh: '阻礙、卡關因素', level: 'B1', example: 'Please flag any blockers during the stand-up.' },
  { word: 'follow up', zh: '後續追蹤、跟進', level: 'B1', example: 'I will follow up with the client tomorrow.' },
  { word: 'on track', zh: '按進度進行中', level: 'B1', example: 'The project is back on track for launch.' },
- { word: 'wrap up', zh: '收尾、結束會議', level: 'B1', example: 'Let us wrap up with a quick action list.' },
+ { word: 'wrap up', zh: '收尾、結束會議', level: 'B1', example: 'Let\'s wrap up with a quick action list.' },
  { word: 'prioritize', zh: '排定優先順序', level: 'B1', example: 'We should prioritize the critical bugs first.' },
  { word: 'proposal', zh: '提案、建議書', level: 'B1', example: 'The manager approved our new proposal.' },
  { word: 'resource', zh: '資源、人力', level: 'B1', example: 'We need more engineering resources for this.' },
  { word: 'deliverable', zh: '交付項目、產出物', level: 'B2', example: 'Our main deliverable is due next Monday.' },
  { word: 'consensus', zh: '共識、一致意見', level: 'B2', example: 'We reached a consensus on the budget.' },
  { word: 'escalate', zh: '升級上報、向上反應', level: 'B2', example: 'We had to escalate the urgent issue to management.' },
- { word: 'bandwidth', zh: '人力餘裕、時間精力', level: 'B2', example: 'Our team does not have the bandwidth this week.' },
+ { word: 'bandwidth', zh: '人力餘裕、時間精力', level: 'B2', example: 'Our team doesn\'t have the bandwidth this week.' },
  { word: 'turnaround', zh: '處理週期、周轉時間', level: 'B2', example: 'We aim for a 24-hour turnaround on RMA cases.' },
  { word: 'stakeholder', zh: '利害關係人、相關決策者', level: 'B2', example: 'All key stakeholders approved the proposal.' },
- { word: 'circle back', zh: '稍後回頭再討論', level: 'B2', example: 'Let us circle back to this after the test.' },
+ { word: 'circle back', zh: '稍後回頭再討論', level: 'B2', example: 'Let\'s circle back to this after the test.' },
  { word: 'delegate', zh: '委派、授權分工', level: 'B2', example: 'Good managers delegate tasks effectively.' },
  { word: 'feasible', zh: '可行的', level: 'B2', example: 'Is this timeline technically feasible?' },
  { word: 'allocate', zh: '分配（預算/人力）', level: 'B2', example: 'We need to allocate two engineers to UFS support.' },
  { word: 'mitigate', zh: '減輕、緩解（風險）', level: 'C1', example: 'How can we mitigate the supply chain risk?' },
  { word: 'streamline', zh: '精簡、優化流程', level: 'C1', example: 'We merged the teams to streamline workflows.' },
  { word: 'contingency', zh: '應變方案、備案', level: 'C1', example: 'Always prepare a contingency plan before launch.' },
- { word: 'leverage', zh: '善用、發揮優勢', level: 'C1', example: 'Let us leverage AI tools to speed up debugging.' }
+ { word: 'leverage', zh: '善用、發揮優勢', level: 'C1', example: 'Let\'s leverage AI tools to speed up debugging.' }
  ],
  tech: [
  { word: 'install', zh: '安裝', level: 'A2', example: 'Please install the latest software update.' },
@@ -979,7 +937,7 @@
  { word: 'patch', zh: '修補程式、補丁', level: 'B1', example: 'We will deploy the security patch tonight.' },
  { word: 'reproduce', zh: '重現（問題/Bug）', level: 'B1', example: 'Were you able to reproduce the crash?' },
  { word: 'root cause', zh: '根本原因', level: 'B1', example: 'We need a root cause analysis by Friday.' },
- { word: 'deployment', zh: '部署、上線發布', level: 'B1', example: 'The deployment went quite smooth.' },
+ { word: 'deployment', zh: '部署、上線發布', level: 'B1', example: 'The deployment went smoothly.' },
  { word: 'debug', zh: '除錯、偵錯', level: 'B1', example: 'It took two days to debug the memory leak.' },
  { word: 'architecture', zh: '系統架構', level: 'B1', example: 'We redesigned the storage architecture.' },
  { word: 'interface', zh: '介面', level: 'B1', example: 'The user interface is clean and responsive.' },
@@ -1067,16 +1025,18 @@
  speechRate: 1.0,
  newsLangMode: 'both',
  autoNextNews: true,
- vocab: JSON.parse(localStorage.getItem('coach_vocab_v2') || '[]'),
- photos: JSON.parse(localStorage.getItem('coach_photos_v2') || '[]'),
- logs: JSON.parse(localStorage.getItem('coach_logs_v2') || '[]'),
- newsHistory: JSON.parse(localStorage.getItem('coach_news_hist_v2') || '[]'),
+ // 以下四項改為「每位使用者各自一份」，由 loadLocalUserData() 載入
+ vocab: [],
+ photos: [],
+ logs: [],
+ newsHistory: [],
  newsQueue: [],
  activeNewsIndex: -1,
  activeSentences: [],
  currentSentenceIdx: 0,
  isPlayingNews: false,
- newsSecondsToday: parseInt(localStorage.getItem('coach_news_sec_' + getTodayStr()) || '0', 10),
+ newsSecondsToday: 0,
+ newsTimerDay: '',
  newsTimerInterval: null,
  warroomScenario: 'meeting',
  warroomSentenceDeck: [],
@@ -1101,11 +1061,144 @@
  speakingScores: [],
  answered: false
  },
- newsLoadSeq: 0,
  isRecording: false,
  recognition: null,
  charts: { daily: null, vocab: null }
  };
+
+ // ===== 本機儲存：每位家人各自獨立 =====
+ const LOCAL_KINDS = { vocab: 'coach_vocab_v2', photos: 'coach_photos_v2', logs: 'coach_logs_v2', newsHistory: 'coach_news_hist_v2' };
+ const LOCAL_LIMITS = { photos: 30, logs: 300, newsHistory: 300 };
+
+ function userKey(base, userId = state.currentUser) {
+ return base + '__' + userId;
+ }
+
+ function newsSecKey(day = getTodayStr(), userId = state.currentUser) {
+ return 'coach_news_sec_' + userId + '_' + day;
+ }
+
+ function safeSetItem(key, value) {
+ try {
+ localStorage.setItem(key, value);
+ return true;
+ } catch (e) {
+ console.warn('本機儲存空間不足或無法寫入：', key, e);
+ return false;
+ }
+ }
+
+ function persistLocal(kind) {
+ let arr = state[kind] || [];
+ if (LOCAL_LIMITS[kind]) arr = arr.slice(0, LOCAL_LIMITS[kind]);
+ const ok = safeSetItem(userKey(LOCAL_KINDS[kind]), JSON.stringify(arr));
+ if (!ok && kind === 'photos') {
+ // 空間不足：本機只留文字與雲端連結，丟掉內嵌圖片
+ const slim = arr.map(ph => String(ph['圖片連結'] || '').startsWith('data:') ? { ...ph, '圖片連結': '' } : ph);
+ safeSetItem(userKey(LOCAL_KINDS[kind]), JSON.stringify(slim));
+ }
+ }
+
+ function loadLocalUserData() {
+ Object.entries(LOCAL_KINDS).forEach(([kind, base]) => {
+ // v4.0 以前所有家人共用一份：第一次載入時交給目前使用者
+ const legacy = localStorage.getItem(base);
+ if (legacy !== null) {
+ if (localStorage.getItem(userKey(base)) === null) safeSetItem(userKey(base), legacy);
+ localStorage.removeItem(base);
+ }
+ try {
+ state[kind] = JSON.parse(localStorage.getItem(userKey(base)) || '[]');
+ } catch (e) {
+ state[kind] = [];
+ }
+ });
+ const today = getTodayStr();
+ const legacySec = localStorage.getItem('coach_news_sec_' + today);
+ if (legacySec !== null) {
+ if (localStorage.getItem(newsSecKey(today)) === null) safeSetItem(newsSecKey(today), legacySec);
+ localStorage.removeItem('coach_news_sec_' + today);
+ }
+ state.newsTimerDay = today;
+ state.newsSecondsToday = parseInt(localStorage.getItem(newsSecKey(today)) || '0', 10);
+ state.userProfile = getUserLevelProfile(state.currentUser);
+ }
+
+ // 時間字串統一成「YYYY-MM-DD HH:mm:ss」（雲端可能回傳 ISO 或未補零的時間）
+ function normTime(t) {
+ const str = String(t || '').trim();
+ if (!str) return '';
+ if (/T.*(Z|[+-]\d{2}:?\d{2})$/.test(str)) {
+ const d = new Date(str);
+ if (!isNaN(d)) {
+ const pad = n => String(n).padStart(2, '0');
+ return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+ }
+ }
+ const m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+ if (!m) return str;
+ const pad = n => String(n || 0).padStart(2, '0');
+ return `${m[1]}-${pad(m[2])}-${pad(m[3])} ${pad(m[4])}:${pad(m[5])}:${pad(m[6])}`;
+ }
+
+ // 英文斷詞：小寫、去標點、去縮寫撇號（let's = lets），方便比對語音辨識結果
+ function wordsOf(text) {
+ return String(text || '').toLowerCase().replace(/[’‘]/g, "'").replace(/'/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+ }
+
+ function scoreSpeech(target, transcript) {
+ const tw = wordsOf(target);
+ const said = new Set(wordsOf(transcript));
+ const matched = tw.filter(w => said.has(w)).length;
+ const pct = tw.length ? Math.round((matched / tw.length) * 100) : 0;
+ return { pct, said };
+ }
+
+ function renderSpeechDiff(target, said) {
+ return String(target || '').split(/\s+/).filter(Boolean).map(tok => {
+ const key = wordsOf(tok);
+ const hit = key.length === 0 || key.every(w => said.has(w));
+ return hit
+ ? `<span class="text-emerald-700">${escHtml(tok)}</span>`
+ : `<span class="text-rose-600 underline decoration-wavy underline-offset-4">${escHtml(tok)}</span>`;
+ }).join(' ');
+ }
+
+ function getTodayStats() {
+ const today = getTodayStr();
+ const todayLogs = state.logs.filter(l => normTime(l['記錄時間']).startsWith(today));
+ const spoken = todayLogs.filter(l => l['動作類型'] === '跟讀' && Number(l['數值'] || 0) >= 60).length;
+ const active = new Set(todayLogs.filter(l => l['動作類型'] === '主動詞彙').map(l => String(l['內容摘要'] || '').toLowerCase())).size;
+ return { spoken, active, todayLogs };
+ }
+
+ // 跟讀過關時：句子裡出現的詞彙庫單字＝今日「主動詞彙」
+ function unlockActiveWords(transcript) {
+ const said = new Set(wordsOf(transcript));
+ const { todayLogs } = getTodayStats();
+ const already = new Set(todayLogs.filter(l => l['動作類型'] === '主動詞彙').map(l => String(l['內容摘要'] || '').toLowerCase()));
+ const unlocked = [];
+ state.vocab.forEach(v => {
+ const word = String(v['單字'] || '').trim();
+ const parts = wordsOf(word);
+ if (!parts.length || already.has(word.toLowerCase())) return;
+ if (parts.every(w => said.has(w))) {
+ already.add(word.toLowerCase());
+ unlocked.push(word);
+ }
+ });
+ unlocked.forEach(w => {
+ logActivity('主動詞彙', w, 1);
+ recordQuizResult(w, true, '跟讀');
+ });
+ return unlocked;
+ }
+
+ function estimateNewsMinutes(sentences) {
+ const enWords = (sentences || []).reduce((n, x) => n + wordsOf(x.en).length, 0);
+ const factor = state.newsLangMode === 'both' ? 2 : 1;
+ return Math.max(1, Math.round((enWords / 130) * factor / (state.speechRate || 1)));
+ }
 
  function toggleLiveDirection() {
  liveState.direction = liveState.direction === 'zh2en' ? 'en2zh' : 'zh2en';
@@ -1251,7 +1344,7 @@
  '熟練度': Number(v['熟練度'] ?? v.mastery ?? 1),
  '正確次數': Number(v['正確次數'] ?? v.correct ?? 0),
  '錯誤次數': Number(v['錯誤次數'] ?? v.wrong ?? 0),
- '建立時間': v['建立時間'] ?? v.createdAt ?? ''
+ '建立時間': normTime(v['建立時間'] ?? v.createdAt ?? '')
  };
  }
 
@@ -1262,7 +1355,18 @@
  'AI摘要': p['AI摘要'] ?? p.summary ?? '',
  '開口例句JSON': p['開口例句JSON'] ?? p.speakPrompts ?? '[]',
  '關鍵單字': p['關鍵單字'] ?? p.vocab ?? '',
- '建立時間': p['建立時間'] ?? p.createdAt ?? ''
+ '建立時間': normTime(p['建立時間'] ?? p.createdAt ?? '')
+ };
+ }
+
+ function normalizeLog(l) {
+ return {
+ '使用者ID': l['使用者ID'] ?? l.userId ?? state.currentUser,
+ '動作類型': l['動作類型'] ?? l.actionType ?? '',
+ '裝置類型': l['裝置類型'] ?? l.device ?? '',
+ '內容摘要': l['內容摘要'] ?? l.summary ?? '',
+ '數值': Number(l['數值'] ?? l.value ?? 0),
+ '記錄時間': normTime(l['記錄時間'] ?? l.createdAt ?? '')
  };
  }
 
@@ -1273,7 +1377,7 @@
  '分類': h['分類'] ?? h.category ?? '',
  '標題': h['標題'] ?? h.title ?? '',
  '狀態': h['狀態'] ?? h.status ?? '已播放',
- '記錄時間': h['記錄時間'] ?? h.createdAt ?? ''
+ '記錄時間': normTime(h['記錄時間'] ?? h.createdAt ?? '')
  };
  }
 
@@ -1285,23 +1389,23 @@
  ]},
  { basic: 'Fix / Solve', upgrades: [
  { word: 'resolve', zh: '徹底解決', ex: 'We will resolve this issue by Friday.' },
- { word: 'address', zh: '處理、應對', ex: 'Let us address the root cause first.' },
+ { word: 'address', zh: '處理、應對', ex: 'Let\'s address the root cause first.' },
  { word: 'work around', zh: '繞道暫解', ex: 'We can work around this bug for now.' }
  ]},
  { basic: 'Check / Look at', upgrades: [
  { word: 'verify', zh: '驗證、確認無誤', ex: 'Please verify the log data again.' },
- { word: 'review', zh: '審視、檢討', ex: 'Let us review the test results together.' },
+ { word: 'review', zh: '審視、檢討', ex: 'Let\'s review the test results together.' },
  { word: 'keep an eye on', zh: '密切關注', ex: 'I will keep an eye on the server status.' }
  ]},
  { basic: 'Good / Great', upgrades: [
- { word: 'solid', zh: '扎實可靠的', ex: 'That is a very solid engineering plan.' },
+ { word: 'solid', zh: '扎實可靠的', ex: 'That\'s a very solid engineering plan.' },
  { word: 'promising', zh: '有前景的、樂觀的', ex: 'The early test results look promising.' },
- { word: 'smooth', zh: '順利流暢的', ex: 'The deployment went quite smooth.' }
+ { word: 'smooth', zh: '順利流暢的', ex: 'The rollout was smooth and stress-free.' }
  ]}
  ,
  { basic: 'Delay / Push back', upgrades: [
  { word: 'postpone', zh: '延後、順延', ex: 'We decided to postpone the release until next Tuesday.' },
- { word: 'hold off on', zh: '先暫緩、先別急著做', ex: 'Let us hold off on ordering extra parts until Monday.' },
+ { word: 'hold off on', zh: '先暫緩、先別急著做', ex: 'Let\'s hold off on ordering extra parts until Monday.' },
  { word: 'push back', zh: '往後推遲', ex: 'Supply shortage pushed the schedule back by three days.' }
  ]},
  { basic: 'Change / Improve', upgrades: [
@@ -1311,7 +1415,7 @@
  ]},
  { basic: 'Agree / Say yes', upgrades: [
  { word: 'align with', zh: '與……達成一致', ex: 'I completely align with your proposal on this.' },
- { word: 'go along with', zh: '贊同、配合某個做法', ex: 'Let us go along with the team’s plan for now.' },
+ { word: 'go along with', zh: '贊同、配合某個做法', ex: 'Let\'s go along with the team’s plan for now.' },
  { word: 'sign off on', zh: '核准、拍板定案', ex: 'Management signed off on the updated budget yesterday.' }
  ]},
  { basic: 'Refuse / Say no', upgrades: [
@@ -1321,7 +1425,7 @@
  ]},
  { basic: 'Talk about / Discuss', upgrades: [
  { word: 'walk through', zh: '逐一說明、帶過細節', ex: 'Can you walk me through the failure steps?' },
- { word: 'hash out', zh: '充分討論並敲定', ex: 'Let us hash out the action plan in today’s meeting.' },
+ { word: 'hash out', zh: '充分討論並敲定', ex: 'Let\'s hash out the action plan in today’s meeting.' },
  { word: 'weigh in on', zh: '發表看法、給意見', ex: 'Feel free to weigh in on the schedule before Friday.' }
  ]},
  { basic: 'Speed up / Hurry', upgrades: [
@@ -1330,7 +1434,7 @@
  { word: 'pick up the pace', zh: '加快步調', ex: 'We need to pick up the pace this week to stay on track.' }
  ]} ,
  { basic: 'Help / Assist', upgrades: [
- { word: 'facilitate', zh: '促成、協助順利進行', ex: 'Let us facilitate a quick sync between engineering and QA.' },
+ { word: 'facilitate', zh: '促成、協助順利進行', ex: 'Let\'s facilitate a quick sync between engineering and QA.' },
  { word: 'pitch in', zh: '搭把手、一起幫忙', ex: 'A couple of teammates pitched in to finish the tests on time.' },
  { word: 'unblock', zh: '幫……排除卡關', ex: 'I will help unblock the firmware team this afternoon.' }
  ]},
@@ -1350,14 +1454,14 @@
  { word: 'phase out', zh: '逐步淘汰、退場', ex: 'We are phasing out the legacy script next month.' }
  ]},
  { basic: 'Focus on / Pay attention to', upgrades: [
- { word: 'zero in on', zh: '鎖定、集中火力在', ex: 'Let us zero in on the memory leak first.' },
- { word: 'hone in on', zh: '精準聚焦於', ex: 'The team honed in on the root cause within an hour.' },
+ { word: 'zero in on', zh: '鎖定、集中火力在', ex: 'Let\'s zero in on the memory leak first.' },
+ { word: 'home in on', zh: '精準聚焦於', ex: 'The team homed in on the root cause within an hour.' },
  { word: 'stay on top of', zh: '緊盯、隨時掌握不漏接', ex: 'I stay on top of incoming RMA tickets every morning.' }
  ]},
  { basic: 'Think / Guess', upgrades: [
  { word: 'reckon', zh: '估計、覺得', ex: 'I reckon it will take another two days to verify.' },
  { word: 'figure', zh: '推想、認為', ex: 'I figure we should book the hotel early for the trip.' },
- { word: 'speculate', zh: '推測、揣測', ex: 'Let us not speculate before checking the actual logs.' }
+ { word: 'speculate', zh: '推測、揣測', ex: 'Let\'s not speculate before checking the actual logs.' }
  ]}
  ];
 
@@ -1367,7 +1471,7 @@
  { phrase: 'no sweat', zh: '沒問題、別擔心', cat: '輕鬆/簡單', level: 'A2', ex: 'I can help translate that menu—no sweat!' },
  { phrase: 'peace of mind', zh: '心安、放心', cat: '輕鬆/簡單', level: 'B1', ex: 'Backing up our files gives us peace of mind.' },
  { phrase: 'get the hang of it', zh: '抓到訣竅、上手', cat: '輕鬆/簡單', level: 'B1', ex: 'You will get the hang of it after two rounds.' },
- { phrase: 'by the book', zh: '按規矩來、照本宣科', cat: '輕鬆/簡單', level: 'B1', ex: 'Let us do this by the book to avoid mistakes.' },
+ { phrase: 'by the book', zh: '按規矩來、照本宣科', cat: '輕鬆/簡單', level: 'B1', ex: 'Let\'s do this by the book to avoid mistakes.' },
  { phrase: 'hit the spot', zh: '正中下懷、超解渴/超對味', cat: '輕鬆/簡單', level: 'B1', ex: 'An iced latte after walking all day really hits the spot.' },
  { phrase: 'smooth sailing', zh: '一路順風、很順利', cat: '輕鬆/簡單', level: 'B1', ex: 'Once we passed customs, it was smooth sailing.' },
  { phrase: 'easier said than done', zh: '說起來容易做起來難', cat: '輕鬆/簡單', level: 'B2', ex: 'Keeping a 15-minute habit every day is easier said than done.' },
@@ -1380,29 +1484,29 @@
  { phrase: 'effortless', zh: '不費力的、自然流暢的', cat: '輕鬆/簡單', level: 'B2', ex: 'She makes speaking in public look effortless.' },
 
  // 2. 職場/進度 (15)
- { phrase: 'on the same page', zh: '達成共識、步調一致', cat: '職場/進度', level: 'B1', ex: 'Let us make sure we are on the same page on the schedule.' },
+ { phrase: 'on the same page', zh: '達成共識、步調一致', cat: '職場/進度', level: 'B1', ex: 'Let\'s make sure we are on the same page on the schedule.' },
  { phrase: 'cut corners', zh: '偷工減料、省步驟抄捷徑', cat: '職場/進度', level: 'B1', ex: 'We cannot cut corners on firmware quality testing.' },
  { phrase: 'keep posted', zh: '隨時同步最新進度', cat: '職場/進度', level: 'B1', ex: 'We are checking the issue and will keep you posted.' },
- { phrase: 'circle back', zh: '稍後回頭再討論', cat: '職場/進度', level: 'B2', ex: 'Let us circle back on this after the test results come out.' },
+ { phrase: 'circle back', zh: '稍後回頭再討論', cat: '職場/進度', level: 'B2', ex: 'Let\'s circle back on this after the test results come out.' },
  { phrase: 'bite the bullet', zh: '咬牙硬撐、硬著頭皮面對', cat: '職場/進度', level: 'B2', ex: 'We need to bite the bullet and fix this bug today.' },
- { phrase: 'touch base', zh: '簡短聯絡、對一下進度', cat: '職場/進度', level: 'B2', ex: 'Let us touch base tomorrow morning before the meeting.' },
+ { phrase: 'touch base', zh: '簡短聯絡、對一下進度', cat: '職場/進度', level: 'B2', ex: 'Let\'s touch base tomorrow morning before the meeting.' },
  { phrase: 'move the needle', zh: '帶來實質進展或影響', cat: '職場/進度', level: 'B2', ex: 'Small tweaks will not move the needle much here.' },
  { phrase: 'back to the drawing board', zh: '打掉重練、從頭再來', cat: '職場/進度', level: 'B2', ex: 'That approach failed, so it is back to the drawing board.' },
- { phrase: 'bandwidth', zh: '人力餘裕、時間精力', cat: '職場/進度', level: 'B2', ex: 'Our team does not have enough bandwidth for extra tasks this week.' },
- { phrase: 'get the ball rolling', zh: '開始啟動、把事情推起來', cat: '職場/進度', level: 'B1', ex: 'Let us get the ball rolling on the Q1 plan today.' },
+ { phrase: 'bandwidth', zh: '人力餘裕、時間精力', cat: '職場/進度', level: 'B2', ex: 'Our team doesn\'t have enough bandwidth for extra tasks this week.' },
+ { phrase: 'get the ball rolling', zh: '開始啟動、把事情推起來', cat: '職場/進度', level: 'B1', ex: 'Let\'s get the ball rolling on the Q1 plan today.' },
  { phrase: 'in the loop', zh: '保持知情、同步資訊', cat: '職場/進度', level: 'B1', ex: 'Please keep me in the loop whenever the status changes.' },
  { phrase: 'iron out the kinks', zh: '排除小毛病、磨合順暢', cat: '職場/進度', level: 'B2', ex: 'We are running trials to iron out the kinks before launch.' },
  { phrase: 'step up to the plate', zh: '挺身而出、扛起責任', cat: '職場/進度', level: 'B2', ex: 'Two engineers stepped up to the plate to handle the urgent RMA.' },
- { phrase: 'low-hanging fruit', zh: '最容易達成的快速成果', cat: '職場/進度', level: 'B2', ex: 'Let us fix the low-hanging fruit first to win quick momentum.' },
- { phrase: 'wrap things up', zh: '收尾、把事情告一段落', cat: '職場/進度', level: 'B1', ex: 'Let us wrap things up and send out the action items.' },
+ { phrase: 'low-hanging fruit', zh: '最容易達成的快速成果', cat: '職場/進度', level: 'B2', ex: 'Let\'s fix the low-hanging fruit first to win quick momentum.' },
+ { phrase: 'wrap things up', zh: '收尾、把事情告一段落', cat: '職場/進度', level: 'B1', ex: 'Let\'s wrap things up and send out the action items.' },
 
  // 3. 生活/情緒 (15)
- { phrase: 'under the weather', zh: '身體微恙、有點不舒服', cat: '生活/情緒', level: 'A2', ex: 'I am feeling a bit under the weather today.' },
+ { phrase: 'under the weather', zh: '身體微恙、有點不舒服', cat: '生活/情緒', level: 'A2', ex: 'I\'m feeling a bit under the weather today.' },
  { phrase: 'hang in there', zh: '撐住、再堅持一下', cat: '生活/情緒', level: 'A2', ex: 'Moving house is tiring, but hang in there!' },
  { phrase: 'cost an arm and a leg', zh: '貴得要命、荷包大失血', cat: '生活/情緒', level: 'B1', ex: 'Concert tickets near the stage can cost an arm and a leg.' },
- { phrase: 'play it by ear', zh: '見機行事、看情況再決定', cat: '生活/情緒', level: 'B1', ex: 'Let us play it by ear depending on the weekend weather.' },
+ { phrase: 'play it by ear', zh: '見機行事、看情況再決定', cat: '生活/情緒', level: 'B1', ex: 'Let\'s play it by ear depending on the weekend weather.' },
  { phrase: 'break a leg', zh: '祝你好運（常用於上台/考試）', cat: '生活/情緒', level: 'B1', ex: 'You have your presentation today—break a leg!' },
- { phrase: 'call it a day', zh: '今天先到這、收工休息', cat: '生活/情緒', level: 'B1', ex: 'We practiced for twenty minutes; let us call it a day.' },
+ { phrase: 'call it a day', zh: '今天先到這、收工休息', cat: '生活/情緒', level: 'B1', ex: 'We practiced for twenty minutes; let\'s call it a day.' },
  { phrase: 'out of the blue', zh: '突然、出乎意料地', cat: '生活/情緒', level: 'B2', ex: 'He called me out of the blue to catch up.' },
  { phrase: 'once in a blue moon', zh: '千載難逢、極為罕見', cat: '生活/情緒', level: 'B2', ex: 'We see snow in Taiwan only once in a blue moon.' },
  { phrase: 'recharge my batteries', zh: '充電回血、恢復精神', cat: '生活/情緒', level: 'B1', ex: 'Camping in the mountains helps me recharge my batteries.' },
@@ -1420,10 +1524,10 @@
  { phrase: 'take it easy', zh: '放輕鬆、別急', cat: '輕鬆/簡單', level: 'A2', ex: 'Take it easy on Sunday and rest your voice.' },
  { phrase: 'clear-cut', zh: '明確清楚的、不含糊的', cat: '輕鬆/簡單', level: 'B1', ex: 'The action items are clear-cut and easy to follow.' },
  { phrase: 'a breeze', zh: '輕而易舉的事、像微風一樣輕鬆', cat: '輕鬆/簡單', level: 'B1', ex: 'With local Wi-Fi ready, navigation was a breeze.' },
- { phrase: 'smooth out', zh: '理順、消除障礙', cat: '輕鬆/簡單', level: 'B1', ex: 'Let us smooth out the remaining details before tomorrow.' },
+ { phrase: 'smooth out', zh: '理順、消除障礙', cat: '輕鬆/簡單', level: 'B1', ex: 'Let\'s smooth out the remaining details before tomorrow.' },
  { phrase: 'hands down', zh: '毫無疑問地、壓倒性地', cat: '輕鬆/簡單', level: 'B2', ex: 'That camping spot is hands down our favorite so far.' },
  { phrase: 'plain sailing', zh: '順風順水、毫無阻礙', cat: '輕鬆/簡單', level: 'B2', ex: 'Once the schedule was locked, it was plain sailing.' },
- { phrase: 'child’s-play simple', zh: '極度簡單的', cat: '輕鬆/簡單', level: 'B1', ex: 'Checking your daily progress is super simple.' },
+ { phrase: 'as easy as pie', zh: '超簡單、易如反掌', cat: '輕鬆/簡單', level: 'A2', ex: 'Checking your daily progress is as easy as pie.' },
  { phrase: 'without a hitch', zh: '毫無差錯地、順利完成', cat: '輕鬆/簡單', level: 'B2', ex: 'The airport pickup and check-in went without a hitch.' },
 
  // --- 2. 職場/進度 補充 (+10 -> 共 25) ---
@@ -1431,7 +1535,7 @@
  { phrase: 'on the back burner', zh: '先放一邊、暫緩處理', cat: '職場/進度', level: 'B2', ex: 'We put the minor UI polish on the back burner for now.' },
  { phrase: 'heads up', zh: '事先提醒、通風報信', cat: '職場/進度', level: 'B1', ex: 'Just a heads up: the meeting starts 15 minutes early.' },
  { phrase: 'bandwidth crunch', zh: '人力吃緊、時間不足', cat: '職場/進度', level: 'B2', ex: 'We have a bit of a bandwidth crunch before month-end.' },
- { phrase: 'move forward', zh: '推進、繼續往前走', cat: '職場/進度', level: 'A2', ex: 'Great, let us move forward with option B.' },
+ { phrase: 'move forward', zh: '推進、繼續往前走', cat: '職場/進度', level: 'A2', ex: 'Great, let\'s move forward with option B.' },
  { phrase: 'keep track of', zh: '追蹤掌握、記錄進度', cat: '職場/進度', level: 'B1', ex: 'This dashboard helps us keep track of daily practice.' },
  { phrase: 'iron out details', zh: '敲定細節、把小問題磨平', cat: '職場/進度', level: 'B2', ex: 'We will iron out the final details in tomorrow’s sync.' },
  { phrase: 'take ownership', zh: '主動扛責、把事情當作自己的', cat: '職場/進度', level: 'B2', ex: 'Everyone on the team takes ownership of their deliverables.' },
@@ -1441,7 +1545,7 @@
  // --- 3. 生活/情緒 補充 (+10 -> 共 25) ---
  { phrase: 'let off steam', zh: '發洩壓力、放鬆一下', cat: '生活/情緒', level: 'B1', ex: 'Going for a quick run helps me let off steam after work.' },
  { phrase: 'on edge', zh: '緊繃焦慮、坐立不安', cat: '生活/情緒', level: 'B2', ex: 'I felt a bit on edge before giving the live demo.' },
- { phrase: 'blow off some steam', zh: '排解悶氣、透透氣', cat: '生活/情緒', level: 'B1', ex: 'Let us head to the mountains and blow off some steam.' },
+ { phrase: 'blow off some steam', zh: '排解悶氣、透透氣', cat: '生活/情緒', level: 'B1', ex: 'Let\'s head to the mountains and blow off some steam.' },
  { phrase: 'make my day', zh: '讓我一整天心情超好', cat: '生活/情緒', level: 'A2', ex: 'Hearing that you passed made my day!' },
  { phrase: 'gut feeling', zh: '直覺、第六感', cat: '生活/情緒', level: 'B1', ex: 'My gut feeling says we should leave a bit earlier.' },
  { phrase: 'over the moon', zh: '開心到飛起來、極度高興', cat: '生活/情緒', level: 'B1', ex: 'She was over the moon when she got the good news.' },
@@ -1452,31 +1556,31 @@
 
  // --- 4. 旅遊/溝通 補充 (+10 -> 共 25) ---
  { phrase: 'get around', zh: '四處走動、跑行程/交通移動', cat: '旅遊/溝通', level: 'A2', ex: 'Renting a car makes it easy to get around the island.' },
- { phrase: 'play it safe', zh: '求穩、採保守做法', cat: '旅遊/溝通', level: 'B1', ex: 'Let us play it safe and book refundable tickets.' },
+ { phrase: 'play it safe', zh: '求穩、採保守做法', cat: '旅遊/溝通', level: 'B1', ex: 'Let\'s play it safe and book refundable tickets.' },
  { phrase: 'ring a bell', zh: '聽起來耳熟、有點印象', cat: '旅遊/溝通', level: 'B1', ex: 'That restaurant name rings a bell—is it near the station?' },
  { phrase: 'cut to the chase', zh: '切入正題、不拐彎抹角', cat: '旅遊/溝通', level: 'B2', ex: 'To cut to the chase, we need approval by noon.' },
  { phrase: 'by all means', zh: '當然可以、儘管去做', cat: '旅遊/溝通', level: 'B1', ex: 'Can I try your iced coffee? By all means!' },
- { phrase: 'get straight to the point', zh: '直接講重點', cat: '旅遊/溝通', level: 'B1', ex: 'Let us get straight to the point so we save time.' },
+ { phrase: 'get straight to the point', zh: '直接講重點', cat: '旅遊/溝通', level: 'B1', ex: 'Let\'s get straight to the point so we save time.' },
  { phrase: 'sound familiar', zh: '聽起來很耳熟', cat: '旅遊/溝通', level: 'A2', ex: 'Does this sentence sound familiar from today’s news?' },
  { phrase: 'in other words', zh: '換句話說', cat: '旅遊/溝通', level: 'A2', ex: 'In other words, we can launch earlier than planned.' },
- { phrase: 'keep in touch', zh: '保持聯絡', cat: '旅遊/溝通', level: 'A2', ex: 'It was great seeing you—let us keep in touch!' },
+ { phrase: 'keep in touch', zh: '保持聯絡', cat: '旅遊/溝通', level: 'A2', ex: 'It was great seeing you—let\'s keep in touch!' },
  { phrase: 'spot on', zh: '完全正確、一針見血', cat: '旅遊/溝通', level: 'B2', ex: 'Your summary of the issue is spot on.' },
 
  // 4. 旅遊/溝通 (15)
  { phrase: 'off the beaten path', zh: '私房冷門景點、人少的地方', cat: '旅遊/溝通', level: 'B2', ex: 'We love finding quiet spots off the beaten path.' },
  { phrase: 'travel light', zh: '輕裝簡行、少帶行李', cat: '旅遊/溝通', level: 'A2', ex: 'For a two-day trip, it is best to travel light.' },
  { phrase: 'book in advance', zh: '提早預訂', cat: '旅遊/溝通', level: 'A2', ex: 'Popular restaurants and rental cars should be booked in advance.' },
- { phrase: 'head out', zh: '出發、動身前往', cat: '旅遊/溝通', level: 'A2', ex: 'Let us head out early to beat the morning traffic.' },
- { phrase: 'get rip-off vibes / a rip-off', zh: '太坑了、價格不合理', cat: '旅遊/溝通', level: 'B1', ex: 'Twenty dollars for a small bottle of water is a total rip-off.' },
+ { phrase: 'head out', zh: '出發、動身前往', cat: '旅遊/溝通', level: 'A2', ex: 'Let\'s head out early to beat the morning traffic.' },
+ { phrase: 'a rip-off', zh: '太坑了、價格不合理', cat: '旅遊/溝通', level: 'B1', ex: 'Twenty dollars for a small bottle of water is a total rip-off.' },
  { phrase: 'in the nick of time', zh: '千鈞一髮、剛好趕上', cat: '旅遊/溝通', level: 'B2', ex: 'We arrived at the boarding gate in the nick of time.' },
- { phrase: 'miss the boat', zh: '錯過良機、趕不上', cat: '旅遊/溝通', level: 'B1', ex: 'If we do not reserve now, we might miss the boat.' },
+ { phrase: 'miss the boat', zh: '錯過良機、趕不上', cat: '旅遊/溝通', level: 'B1', ex: 'If we don\'t reserve now, we might miss the boat.' },
  { phrase: 'rule of thumb', zh: '經驗法則、實用原則', cat: '旅遊/溝通', level: 'B1', ex: 'A good rule of thumb is to arrive two hours before takeoff.' },
  { phrase: 'long story short', zh: '長話短說、總而言之', cat: '旅遊/溝通', level: 'B1', ex: 'Long story short, we changed hotels and saved money.' },
  { phrase: 'speak my mind', zh: '直言不諱、說出心裡話', cat: '旅遊/溝通', level: 'B1', ex: 'I always try to speak my mind politely during discussions.' },
  { phrase: 'read between the lines', zh: '聽出弦外之音、看懂言外之意', cat: '旅遊/溝通', level: 'B2', ex: 'You have to read between the lines in that email.' },
  { phrase: 'by word of mouth', zh: '靠口碑相傳', cat: '旅遊/溝通', level: 'B1', ex: 'We found that great local noodle shop by word of mouth.' },
  { phrase: 'put me through', zh: '幫我轉接電話', cat: '旅遊/溝通', level: 'A2', ex: 'Could you put me through to the front desk, please?' },
- { phrase: 'fair enough', zh: '有道理、說得通', cat: '旅遊/溝通', level: 'A2', ex: 'Fair enough—let us check the timetable first.' },
+ { phrase: 'fair enough', zh: '有道理、說得通', cat: '旅遊/溝通', level: 'A2', ex: 'Fair enough—let\'s check the timetable first.' },
  { phrase: 'give it a shot', zh: '試試看、姑且一試', cat: '旅遊/溝通', level: 'A2', ex: 'I have never tried that dish, so I will give it a shot.' }
  ];
 
@@ -1520,17 +1624,17 @@
 
  box.innerHTML = combined.map(group => `
  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
- <div class="text-xs font-bold text-rose-600">🚫 少用：${group.basic}</div>
+ <div class="text-xs font-bold text-rose-600">🚫 少用：${escHtml(group.basic)}</div>
  ${group.upgrades.map(u => `
  <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
- <div class="flex justify-between items-center">
- <span class="font-bold text-indigo-700 text-sm">✨ ${u.word} <span class="text-xs font-normal text-slate-500">(${u.zh})</span></span>
- <div class="flex gap-1.5">
- <button onclick="saveVocabWord('${String(u.word).replace(/'/g,"\'")}', '${String(u.zh).replace(/'/g,"\'")}', '${String(u.ex).replace(/'/g,"\'")}', '詞彙升級版')" class="text-[11px] bg-sky-50 text-sky-700 px-2 py-1 rounded-lg font-bold">＋收錄</button>
- <button onclick="setPracticeTarget('${String(u.ex).replace(/'/g,"\'")}', '${String(u.zh).replace(/'/g,"\'")}', '🔄 詞彙升級版')" class="text-[11px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg font-bold">🔊 唸</button>
+ <div class="flex justify-between items-start gap-2">
+ <span class="font-bold text-indigo-700 text-sm min-w-0">✨ ${escHtml(u.word)} <span class="text-xs font-normal text-slate-500">(${escHtml(u.zh)})</span></span>
+ <div class="flex gap-1.5 shrink-0">
+ <button onclick="saveVocabWord('${jsArg(String(u.word))}', '${jsArg(String(u.zh))}', '${jsArg(String(u.ex))}', '詞彙升級版')" class="text-[11px] bg-sky-50 text-sky-700 px-2 py-1 rounded-lg font-bold">＋收錄</button>
+ <button onclick="setPracticeTarget('${jsArg(String(u.ex))}', '${jsArg(String(u.zh))}', '🔄 詞彙升級版')" class="text-[11px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg font-bold">🔊 唸</button>
  </div>
  </div>
- <div class="text-xs text-slate-700">${u.ex}</div>
+ <div class="text-xs text-slate-700">${escHtml(u.ex)}</div>
  </div>`).join('')}
  </div>`).join('');
  }
@@ -1546,15 +1650,17 @@
  btn.innerText = '⏳ 批次收錄中...';
  }
  let addedCount = 0;
+ const cloudQueue = [];
  let skippedCount = 0;
  try {
  for (const item of entries) {
- const ok = await saveVocabWord(item.word, item.zh, item.ex, '詞彙升級版', { silent: true, deferRender: true });
+ const ok = await saveVocabWord(item.word, item.zh, item.ex, '詞彙升級版', { silent: true, deferRender: true, cloudQueue });
  if (ok) addedCount += 1;
  else skippedCount += 1;
  }
+ if (cloudQueue.length) await runPool(cloudQueue.map(pl => () => callCloud(pl)), 2);
  if (addedCount > 0) {
- localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
+ persistLocal('vocab');
  updateDashboard();
  renderVocabList();
  logActivity('詞彙收錄', `一鍵收錄 ${addedCount} 個詞彙升級版單字`, addedCount);
@@ -1641,18 +1747,18 @@
  <div class="flex items-start justify-between gap-2">
  <div>
  <div class="flex items-center gap-1.5 flex-wrap">
- <span class="text-sm sm:text-base font-black text-indigo-700">${item.phrase}</span>
- <span class="text-[10px] font-bold px-2 py-0.5 bg-amber-100 text-amber-800 rounded">${item.cat}</span>
- <span class="text-[10px] font-bold px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded">${item.level}</span>
+ <span class="text-sm sm:text-base font-black text-indigo-700">${escHtml(item.phrase)}</span>
+ <span class="text-[10px] font-bold px-2 py-0.5 bg-amber-100 text-amber-800 rounded">${escHtml(item.cat)}</span>
+ <span class="text-[10px] font-bold px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded">${escHtml(item.level)}</span>
  </div>
- <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${item.zh}</div>
+ <div class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${escHtml(item.zh)}</div>
  </div>
- <button onclick="speakText('${item.phrase.replace(/'/g, "\'")}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold shrink-0">🔊</button>
+ <button onclick="speakText('${jsArg(item.phrase)}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold shrink-0">🔊</button>
  </div>
- <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">"${item.ex}"</div>
+ <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">"${escHtml(item.ex)}"</div>
  <div class="flex items-center justify-end gap-2 pt-0.5">
- <button onclick="saveVocabWord('${item.phrase.replace(/'/g, "\'")}', '${item.zh.replace(/'/g, "\'")}', '${item.ex.replace(/'/g, "\'")}', '道地俚語')" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[11px] font-bold">＋ 收錄詞彙庫</button>
- <button onclick="setPracticeTarget('${item.ex.replace(/'/g, "\'")}', '${item.zh.replace(/'/g, "\'")}', '🗣️ 道地俚語')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold">🎯 跟讀例句</button>
+ <button onclick="saveVocabWord('${jsArg(item.phrase)}', '${jsArg(item.zh)}', '${jsArg(item.ex)}', '道地俚語')" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[11px] font-bold">＋ 收錄詞彙庫</button>
+ <button onclick="setPracticeTarget('${jsArg(item.ex)}', '${jsArg(item.zh)}', '🗣️ 道地俚語')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold">🎯 跟讀例句</button>
  </div>
  </div>`).join('');
  }
@@ -1701,8 +1807,8 @@
 
  const SURVIVAL_DATA = [
  { tag: '腦袋空白緩衝', en: 'How should I put this... let me think for a second.', zh: '該怎麼說呢……讓我想一下。' },
- { tag: '換句話說重講', en: 'What I am trying to say is, we need more time for testing.', zh: '我想表達的是，我們需要更多測試時間。' },
- { tag: '忘記單字繞路法', en: 'It is a feature that helps us track the error logs automatically.', zh: '這是一個能幫我們自動追蹤錯誤紀錄的功能。' },
+ { tag: '換句話說重講', en: 'What I\'m trying to say is, we need more time for testing.', zh: '我想表達的是，我們需要更多測試時間。' },
+ { tag: '忘記單字繞路法', en: 'It\'s a feature that helps us track the error logs automatically.', zh: '這是一個能幫我們自動追蹤錯誤紀錄的功能。' },
  { tag: '沒聽清楚請重說', en: 'Could you walk me through that part one more time?', zh: '你可以再帶我順一次那部分嗎？' },
  { tag: '確認雙方共識', en: 'Just to make sure we are on the same page...', zh: '只是想確認一下我們的認知是一致的……' }
  ];
@@ -1722,6 +1828,29 @@
  if (w < 640) return '手機';
  if (w < 1024) return '平板';
  return '電腦';
+ }
+
+ function escHtml(v) {
+ return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+ }
+
+ // 給 onclick="fn('...')" 用：先跳脫 JS 字串，再跳脫 HTML 屬性
+ function jsArg(v) {
+ return String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ')
+ .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+ }
+
+ async function runPool(tasks, limit = 3) {
+ const results = new Array(tasks.length);
+ let next = 0;
+ const worker = async () => {
+ while (next < tasks.length) {
+ const i = next++;
+ try { results[i] = await tasks[i](); } catch (e) { results[i] = null; }
+ }
+ };
+ await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, worker));
+ return results;
  }
 
  function shuffleArray(arr) {
@@ -1748,94 +1877,65 @@
  }
  }
 
- async function fetchGeminiWithRetry(promptText, imageBase64 = null, mimeType = 'image/jpeg', useSearch = false) {
+ async function callGemini(promptText, imageBase64 = null, mimeType = 'image/jpeg') {
  if (!state.apiKey) return null;
- const candidateModels = [
- state.model,
- state.model === 'gemini-3.5-flash-lite' ? 'gemini-3.5-flash' : 'gemini-3.5-flash-lite'
- ].filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
-
- const extractJsonObj = (rawText) => {
- const cleaned = String(rawText || '')
- .replace(/^```(?:json)?\s*/i, '')
- .replace(/```\s*$/i, '')
- .trim();
- const start = cleaned.indexOf('{');
- const end = cleaned.lastIndexOf('}');
- const candidate = (start >= 0 && end > start) ? cleaned.slice(start, end + 1) : cleaned;
- try {
- return JSON.parse(candidate);
- } catch (_) {
- // 修復模型在 JSON 字串中未跳脫的控制字元（如換行、Tab）或尾隨逗號
- const sanitized = candidate
- .replace(/[\u0000-\u001F]+/g, ch => ch === '\n' ? '\\n' : (ch === '\r' ? '\\r' : (ch === '\t' ? '\\t' : '')))
- .replace(/,\s*([}\]])/g, '$1');
- return JSON.parse(sanitized);
- }
- };
-
- let lastErr = null;
- for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
- const modelName = candidateModels[mIdx];
- const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+ const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
  const parts = [{ text: promptText }];
  if (imageBase64) {
  parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
  }
- const bodyPayload = useSearch
- ? { contents: [{ parts }], tools: [{ google_search: {} }] }
- : { contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } };
-
- const maxAttempts = mIdx === 0 ? 2 : 1;
- for (let attempt = 1; attempt <= maxAttempts; attempt++) {
- try {
  const res = await fetch(url, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
- body: JSON.stringify(bodyPayload)
+ body: JSON.stringify({
+ contents: [{ parts }],
+ generationConfig: { responseMimeType: 'application/json' }
+ })
  });
  if (!res.ok) {
  const t = await res.text();
- const err = new Error(`HTTP ${res.status} (${modelName}): ${t}`);
- err.status = res.status;
- throw err;
+ throw new Error(`HTTP ${res.status}: ${t}`);
  }
  const data = await res.json();
- const rawParts = data.candidates?.[0]?.content?.parts || [];
- const rawText = rawParts.map(p => p.text || '').join('\n').trim();
- if (!rawText) throw new Error(`模型 ${modelName} 回傳空白內容`);
- return extractJsonObj(rawText);
- } catch (err) {
- lastErr = err;
- const isTransient = err.status === 503 || err.status === 429 || err.status === 500 || /503|429|UNAVAILABLE|overloaded/i.test(String(err.message || ''));
- if (isTransient && attempt < maxAttempts) {
- await new Promise(r => setTimeout(r, 700 * attempt));
- continue;
- }
- if (isTransient && mIdx + 1 < candidateModels.length) {
- break;
- }
- throw err;
- }
- }
- }
- throw lastErr || new Error('Gemini 服務暫時無法回應');
- }
-
- async function callGemini(promptText, imageBase64 = null, mimeType = 'image/jpeg') {
- return fetchGeminiWithRetry(promptText, imageBase64, mimeType, false);
+ const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+ return JSON.parse(raw);
  }
 
  async function callGeminiWithSearch(promptText) {
  if (!state.apiKey) return null;
+ const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
+ const extractJson = (rawText) => {
+ const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+ const start = cleaned.indexOf('{');
+ const end = cleaned.lastIndexOf('}');
+ if (start >= 0 && end > start) {
+ return JSON.parse(cleaned.slice(start, end + 1));
+ }
+ return JSON.parse(cleaned);
+ };
+
  try {
- const parsed = await fetchGeminiWithRetry(promptText, null, 'image/jpeg', true);
+ const res = await fetch(url, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
+ body: JSON.stringify({
+ contents: [{ parts: [{ text: promptText }] }],
+ tools: [{ google_search: {} }]
+ })
+ });
+ if (res.ok) {
+ const data = await res.json();
+ const parts = data.candidates?.[0]?.content?.parts || [];
+ const raw = parts.map(p => p.text || '').join('\n');
+ const parsed = extractJson(raw);
  if (parsed && Array.isArray(parsed.sentences) && parsed.sentences.length) {
  return { ...parsed, grounded: true };
+ }
  }
  } catch (err) {
  console.warn('Search-grounded Gemini fallback:', err);
  }
+
  const fallbackData = await callGemini(promptText);
  return fallbackData ? { ...fallbackData, grounded: false } : null;
  }
@@ -1850,8 +1950,20 @@
  '記錄時間': getNowStr()
  };
  state.logs.unshift(entry);
- localStorage.setItem('coach_logs_v2', JSON.stringify(state.logs.slice(0, 300)));
+ persistLocal('logs');
  updateDashboard();
+ // 需要 GAS 後端支援 addLog（寫入「學習與登入歷程」）；舊版後端不支援時會安靜失敗、只存本機
+ if (state.gasUrl) {
+ callCloud({
+ action: 'addLog',
+ userId: entry['使用者ID'],
+ actionType,
+ device: entry['裝置類型'],
+ summary,
+ value,
+ createdAt: entry['記錄時間']
+ });
+ }
  }
 
  async function syncUserDataFromCloud() {
@@ -1862,36 +1974,74 @@
  renderActivityLogs();
  return;
  }
+ const userId = state.currentUser;
  const badge = document.getElementById('cloud-status-badge');
  badge.innerText = '☁️ 同步中...';
- badge.className = 'text-sky-600 font-bold';
+ badge.className = 'text-sky-600 font-bold shrink-0';
 
  const [usersRes, dataRes] = await Promise.all([
  callCloud({ action: 'getUsers' }),
- callCloud({ action: 'getUserData', userId: state.currentUser })
+ callCloud({ action: 'getUserData', userId })
  ]);
+ // 同步途中切換了使用者：丟棄這次結果
+ if (userId !== state.currentUser) return;
 
  if (usersRes?.ok && Array.isArray(usersRes.users) && usersRes.users.length) {
- state.users = usersRes.users.map(normalizeUser);
- localStorage.setItem('coach_users', JSON.stringify(state.users));
+ // 雲端模式由後端 verifyPin 驗證，本機不保存 PIN
+ state.users = usersRes.users.map(normalizeUser).map(u => ({ ...u, 'PIN碼': '' }));
+ safeSetItem('coach_users', JSON.stringify(state.users));
  }
 
  if (dataRes?.ok) {
- state.vocab = (dataRes.vocab || []).map(normalizeVocab);
- state.photos = (dataRes.photos || []).map(normalizePhoto);
- state.newsHistory = (dataRes.newsHistory || []).map(normalizeNewsHistory);
- if (Array.isArray(dataRes.logs) && dataRes.logs.length) {
- state.logs = dataRes.logs;
+ // 詞彙：雲端為主，本機有但雲端沒有的（上傳失敗）保留並補傳
+ const cloudVocab = (dataRes.vocab || []).map(normalizeVocab);
+ const cloudWords = new Set(cloudVocab.map(v => String(v['單字']).toLowerCase()));
+ const pendingVocab = state.vocab.filter(v => String(v['使用者ID'] || userId) === userId && !cloudWords.has(String(v['單字']).toLowerCase()));
+ state.vocab = [...pendingVocab, ...cloudVocab];
+ if (pendingVocab.length) {
+ runPool(pendingVocab.map(v => () => callCloud({ action: 'addVocab', userId, word: v['單字'], zh: v['中文解釋'], example: v['例句'], source: v['來源'] })), 2);
  }
- localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
- localStorage.setItem('coach_photos_v2', JSON.stringify(state.photos));
- localStorage.setItem('coach_news_hist_v2', JSON.stringify(state.newsHistory));
- localStorage.setItem('coach_logs_v2', JSON.stringify(state.logs));
+
+ // 隨手拍：保留只存在本機（雲端歸檔失敗）的照片
+ const cloudPhotos = (dataRes.photos || []).map(normalizePhoto);
+ const localOnlyPhotos = state.photos.filter(ph => String(ph['圖片連結'] || '').startsWith('data:'));
+ state.photos = [...localOnlyPhotos, ...cloudPhotos];
+
+ // 新聞紀錄：聯集
+ const cloudNews = (dataRes.newsHistory || []).map(normalizeNewsHistory);
+ const cloudNewsIds = new Set(cloudNews.map(h => String(h['新聞ID'])));
+ state.newsHistory = [...state.newsHistory.filter(h => !cloudNewsIds.has(String(h['新聞ID']))), ...cloudNews];
+
+ // 學習歷程：聯集去重，依時間新到舊
+ if (Array.isArray(dataRes.logs)) {
+ const seen = new Set();
+ state.logs = [...state.logs, ...dataRes.logs.map(normalizeLog)]
+ .map(l => ({ ...l, '記錄時間': normTime(l['記錄時間']) }))
+ .filter(l => {
+ const k = `${l['記錄時間']}|${l['動作類型']}|${l['內容摘要']}`;
+ if (seen.has(k)) return false;
+ seen.add(k);
+ return true;
+ })
+ .sort((a, b) => String(b['記錄時間']).localeCompare(String(a['記錄時間'])));
+ }
+
+ // 換裝置時：從雲端歷程找回最近一次程度設定
+ if (localStorage.getItem('coach_level_profile_' + userId) === null) {
+ const lv = state.logs.find(l => l['動作類型'] === '程度測驗' && /(A1|A2|B1|B2|C1)/.test(String(l['內容摘要'])));
+ if (lv) {
+ const cefr = String(lv['內容摘要']).match(/(A1|A2|B1|B2|C1)/)[1];
+ const est = String(lv['內容摘要']).match(/約\s*(\d+)\s*字/);
+ saveUserLevelProfile({ ...getUserLevelProfile(userId), cefr, estVocab: est ? Number(est[1]) : CEFR_META[cefr].estVocab, testedAt: lv['記錄時間'] }, userId);
+ }
+ }
+
+ ['vocab', 'photos', 'newsHistory', 'logs'].forEach(persistLocal);
  badge.innerText = '☁️ 雲端已同步';
- badge.className = 'text-emerald-600 font-bold';
+ badge.className = 'text-emerald-600 font-bold shrink-0';
  } else {
  badge.innerText = '⚠️ 雲端連線異常';
- badge.className = 'text-rose-600 font-bold';
+ badge.className = 'text-rose-600 font-bold shrink-0';
  }
  updateDashboard();
  renderVocabList();
@@ -1927,9 +2077,12 @@
  if (manualSel) manualSel.value = cefr;
  document.querySelectorAll('.cefr-sync-text').forEach(el => el.innerText = meta.name);
 
- const today = getTodayStr();
- const spokenToday = state.logs.filter(l => String(l['記錄時間'] || '').startsWith(today) && (l['動作類型'] === '跟讀' || l['動作類型'] === '抽考' || l['動作類型'] === '程度測驗')).length;
- document.getElementById('stat-spoken').innerText = spokenToday;
+ const { spoken, active } = getTodayStats();
+ const spokenEl = document.getElementById('stat-spoken');
+ spokenEl.innerText = spoken;
+ spokenEl.parentElement.classList.toggle('text-emerald-300', spoken >= 5);
+ const activeEl = document.getElementById('stat-active');
+ if (activeEl) activeEl.innerText = `${active}/3詞`;
 
  let totalCorrect = 0, totalWrong = 0;
  state.vocab.forEach(v => {
@@ -1970,6 +2123,8 @@
  if (dt) dt.className = t === tab ? 'px-3 py-1.5 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'px-3 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
  if (mt) mt.className = t === tab ? 'py-2 flex flex-col items-center gap-0.5 text-indigo-600' : 'py-2 flex flex-col items-center gap-0.5 text-slate-500';
  });
+ if (state.currentTab !== tab) window.scrollTo({ top: 0 });
+ state.currentTab = tab;
  if (tab === 'level' && !state.placement.active) renderPlacementIntro();
  if (tab === 'analytics') {
  renderActivityLogs();
@@ -2066,6 +2221,10 @@
  }
  document.getElementById('stt-result-box').classList.add('hidden');
  switchTab('warroom');
+ if (window.innerWidth < 768) {
+ // 手機版練習區在下方：自動捲過去
+ setTimeout(() => document.getElementById('practice-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+ }
  speakText(sentence);
  }
 
@@ -2098,10 +2257,27 @@
  rec.onresult = (e) => {
  const transcript = e.results[0][0].transcript;
  if (mode === 'practice') {
- document.getElementById('stt-result-box').classList.remove('hidden');
+ const target = document.getElementById('target-sentence').innerText;
+ const { pct, said } = scoreSpeech(target, transcript);
+ const box = document.getElementById('stt-result-box');
+ box.classList.remove('hidden');
+ box.classList.toggle('bg-emerald-50', pct >= 60);
+ box.classList.toggle('border-emerald-200', pct >= 60);
+ box.classList.toggle('bg-amber-50', pct < 60);
+ box.classList.toggle('border-amber-200', pct < 60);
  document.getElementById('stt-transcript').innerText = '"' + transcript + '"';
- document.getElementById('stt-feedback').innerText = '✅ 辨識成功！已記錄今日開口進度。';
- logActivity('跟讀', transcript.slice(0, 60), 1);
+ document.getElementById('stt-diff').innerHTML = renderSpeechDiff(target, said);
+ const fb = document.getElementById('stt-feedback');
+ if (pct >= 60) {
+ const unlocked = unlockActiveWords(transcript);
+ logActivity('跟讀', transcript.slice(0, 60), pct);
+ const { spoken } = getTodayStats();
+ fb.className = 'text-xs font-bold text-emerald-700';
+ fb.innerText = `${pct >= 85 ? '✅ 很棒！' : '👍 過關！'}吻合度 ${pct}%｜今日 ${spoken}/5 句` + (unlocked.length ? `｜🔓 解鎖：${unlocked.join(', ')}` : '');
+ } else {
+ fb.className = 'text-xs font-bold text-amber-700';
+ fb.innerText = `🔁 吻合度 ${pct}%，紅字再唸一次（60% 以上才算過關）`;
+ }
  } else if (mode === 'quiz') {
  evaluatePronunciationQuiz(transcript);
  } else if (mode === 'placement') {
@@ -2111,7 +2287,17 @@
  runLiveTranslateNow();
  }
  };
- rec.onerror = (e) => alert('語音辨識未成功（' + e.error + '），請確認麥克風權限。');
+ rec.onerror = (e) => {
+ if (e.error === 'aborted') return;
+ if (e.error === 'no-speech') {
+ const fbId = { practice: 'stt-feedback', quiz: 'quiz-feedback', placement: 'placement-feedback', live: 'live-note-text' }[mode];
+ const fbEl = document.getElementById(fbId);
+ if (fbEl) fbEl.innerText = '🤫 沒聽到聲音，再按一次麥克風試試';
+ if (mode === 'practice') document.getElementById('stt-result-box').classList.remove('hidden');
+ return;
+ }
+ alert('語音辨識未成功（' + e.error + '），請確認麥克風權限。');
+ };
  state.recognition = rec;
  rec.start();
  }
@@ -2132,8 +2318,14 @@
  function startNewsTimer() {
  if (state.newsTimerInterval) return;
  state.newsTimerInterval = setInterval(() => {
+ const today = getTodayStr();
+ if (today !== state.newsTimerDay) {
+ // 跨過午夜：換新的一天重新計算
+ state.newsTimerDay = today;
+ state.newsSecondsToday = parseInt(localStorage.getItem(newsSecKey(today)) || '0', 10);
+ }
  state.newsSecondsToday += 1;
- localStorage.setItem('coach_news_sec_' + getTodayStr(), state.newsSecondsToday);
+ safeSetItem(newsSecKey(today), state.newsSecondsToday);
  updateNewsTimerUI();
  document.getElementById('stat-news-min').innerText = Math.floor(state.newsSecondsToday / 60);
  }, 1000);
@@ -2146,125 +2338,26 @@
  }
  }
 
- const EXTRA_SAMPLE_NEWS = [
- { newsId: 'sample_tech_2', category: '科技', title: 'AI edge inference accelerates on-device assistants across smartphones and PCs', link: '#' },
- { newsId: 'sample_tech_3', category: '科技', title: 'High-bandwidth memory supply tightens as data centers scale next-gen clusters', link: '#' },
- { newsId: 'sample_fin_2', category: '金融', title: 'Bond yields fluctuate as investors weigh economic growth and rate cut timing', link: '#' },
- { newsId: 'sample_fin_3', category: '金融', title: 'Asian equity inflows pick up on semiconductor earnings and export resilience', link: '#' },
- { newsId: 'sample_tw_2', category: '台灣時事', title: 'Hsinchu tech corridor expands talent and supply chain collaboration for AI hardware', link: '#' },
- { newsId: 'sample_tw_3', category: '台灣時事', title: 'Taiwan outbound travel demand climbs ahead of winter and spring holiday peaks', link: '#' }
-];
-
-const ROLLING_NEWS_TEMPLATES = {
- '科技': [
- 'Foundries ramp up 2nm and CoWoS capacity to support next-generation AI accelerators',
- 'Enterprise cloud teams optimize inference latency and memory bandwidth on edge nodes',
- 'Semiconductor equipment makers report strong backlog growth across Asia fab expansions',
- 'Developer tools integrate automated regression debugging for faster firmware releases',
- 'Smart hardware vendors roll out low-power neural engines for real-time voice translation',
- 'Data center operators rethink power efficiency and liquid cooling for high-density racks'
- ],
- '金融': [
- 'Global equity markets react to central bank rate guidance and inflation data releases',
- 'Institutional investors rebalance portfolios across semiconductor and defensive dividend assets',
- 'Cross-border payment networks expand instant settlement rails for regional trade',
- 'Treasury yields shift as traders price in quarterly earnings and fiscal policy signals',
- 'Foreign capital flows into Asian tech markets on AI server supply chain momentum',
- 'Corporate treasuries manage FX volatility ahead of upcoming global trade reports'
- ],
- '台灣時事': [
- 'Hsinchu and Tainan chip clusters accelerate advanced packaging and supply chain upgrades',
- 'Taiwan export orders show steady momentum from high-performance computing demand',
- 'Weekend mountain camping and eco-tourism draw families across northern and central Taiwan',
- 'Local retail and digital payment platforms expand rewards for holiday travel seasons',
- 'Smart manufacturing initiatives help Taiwanese suppliers streamline quality inspection',
- 'Cross-regional transport and high-speed rail corridors support brisk weekend family trips'
- ]
-};
-
-function buildRolledNewsItems(topicsStr, count = 6) {
- const topics = String(topicsStr || '科技|金融|台灣時事')
- .split('|')
- .map(t => t.trim())
- .filter(Boolean);
- const poolTopics = topics.length ? topics : ['科技', '金融', '台灣時事'];
- const items = [];
- const stamp = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-
- for (let i = 0; i < count; i++) {
- const cat = poolTopics[Math.floor(Math.random() * poolTopics.length)];
- const templates = ROLLING_NEWS_TEMPLATES[cat] || ROLLING_NEWS_TEMPLATES['科技'];
- const baseTitle = templates[Math.floor(Math.random() * templates.length)];
- const randTag = Math.floor(100 + Math.random() * 900);
- items.push({
- newsId: `roll_${stamp}_${i}_${randTag}`,
- category: cat,
- title: `${baseTitle} (#${randTag})`,
- link: '#'
- });
- }
- return items;
-}
-
-async function loadNewsList(force = false) {
+ async function loadNewsList(force = false) {
  const box = document.getElementById('news-list-container');
- box.innerHTML = '<div class="text-xs text-indigo-600 font-bold py-6 text-center">⏳ 正在滾出最新新聞...</div>';
+ box.innerHTML = '<div class="text-xs text-indigo-600 font-bold py-6 text-center">⏳ 正在從雲端抓取最新未讀新聞...</div>';
  const topics = document.getElementById('news-topic-filter').value;
- const allowedTopics = new Set(String(topics || '').split('|').map(t => t.trim()).filter(Boolean));
+ const seenLocal = new Set(state.newsHistory.map(h => String(h['新聞ID'])));
 
  let items = [];
  if (state.gasUrl) {
- const res = await callCloud({
- action: 'getNews',
- userId: state.currentUser,
- topics,
- refresh: Boolean(force),
- nonce: Date.now() + '_' + Math.random().toString(36).slice(2, 6)
- });
- if (res?.ok && Array.isArray(res.items) && res.items.length) {
- items = res.items;
+ const res = await callCloud({ action: 'getNews', userId: state.currentUser, topics });
+ if (res?.ok && res.items?.length) items = res.items;
  }
- }
-
- if (force && state.apiKey) {
- try {
- const cefr = state.userProfile?.cefr || 'B1';
- const randSeed = Math.floor(1000 + Math.random() * 9000);
- const prompt = `你是英文新聞編輯（隨機批次 #${randSeed}）。請針對主題「${topics}」（適合 CEFR ${cefr} 學習者）提供 4 則最新、多元的英文新聞標題與分類。
-請只回傳 JSON：{"items":[{"newsId":"ai_roll_${randSeed}_1","category":"科技或金融或台灣時事","title":"英文新聞標題","link":"#"}]}`;
- const aiNews = await callGeminiWithSearch(prompt);
- if (Array.isArray(aiNews?.items) && aiNews.items.length) {
- items = [...aiNews.items, ...items];
- }
- } catch (err) {
- console.warn('AI rolling news fallback:', err);
- }
- }
-
  if (!items.length) {
- const basePool = [...SAMPLE_NEWS, ...EXTRA_SAMPLE_NEWS].filter(
- n => !allowedTopics.size || allowedTopics.has(n.category)
- );
- const rolled = buildRolledNewsItems(topics, 4);
- items = shuffleArray([...rolled, ...basePool]);
- } else {
- items = shuffleArray(items);
+ items = SAMPLE_NEWS.filter(n => !seenLocal.has(n.newsId));
+ if (!items.length) items = SAMPLE_NEWS;
  }
-
- state.newsQueue = items.map((raw, idx) => ({
- newsId: String(raw.newsId || raw['新聞ID'] || '').trim() || ('news_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
- category: String(raw.category || raw['分類'] || '科技').trim(),
- title: String(raw.title || raw['標題'] || '').trim(),
- link: String(raw.link || raw['連結'] || '#').trim() || '#'
- })).filter(n => n.title);
-
- if (force) {
- state.activeNewsIndex = -1;
- }
+ state.newsQueue = items;
  renderNewsQueue();
-}
+ }
 
-function renderNewsQueue() {
+ function renderNewsQueue() {
  const box = document.getElementById('news-list-container');
  document.getElementById('news-queue-count').innerText = state.newsQueue.length + ' 則';
  if (!state.newsQueue.length) {
@@ -2274,17 +2367,16 @@ function renderNewsQueue() {
  box.innerHTML = state.newsQueue.map((n, idx) => `
  <button onclick="selectNews(${idx})" class="w-full text-left p-3 rounded-xl border transition ${idx === state.activeNewsIndex ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 hover:bg-slate-100 border-slate-200'}">
  <div class="flex items-center justify-between gap-2 mb-1">
- <span class="text-[10px] font-bold px-2 py-0.5 bg-white border border-slate-200 text-indigo-700 rounded">${n.category}</span>
+ <span class="text-[10px] font-bold px-2 py-0.5 bg-white border border-slate-200 text-indigo-700 rounded">${escHtml(n.category)}</span>
  <span class="text-[10px] text-slate-400">${idx === state.activeNewsIndex ? '播放中' : '未讀'}</span>
  </div>
- <div class="text-xs font-bold text-slate-800 leading-snug">${n.title}</div>
+ <div class="text-xs font-bold text-slate-800 leading-snug">${escHtml(n.title)}</div>
  </button>`).join('');
  }
 
  async function selectNews(idx) {
  stopPlayNews();
  if (idx < 0 || idx >= state.newsQueue.length) return;
- const reqSeq = ++state.newsLoadSeq;
  state.activeNewsIndex = idx;
  renderNewsQueue();
  const item = state.newsQueue[idx];
@@ -2339,7 +2431,6 @@ function renderNewsQueue() {
  };
  }
 
- if (reqSeq !== state.newsLoadSeq) return;
  if (scriptData.context) {
  document.getElementById('news-context-text').innerText = scriptData.context;
  document.getElementById('news-context-box').classList.remove('hidden');
@@ -2361,19 +2452,15 @@ function renderNewsQueue() {
  state.activeNewsIndex = 0;
  renderNewsQueue();
  } else {
- const listSeq = ++state.newsLoadSeq;
  await loadNewsList(true);
- if (listSeq !== state.newsLoadSeq) return;
  if (!state.newsQueue.length) return;
  state.activeNewsIndex = 0;
  renderNewsQueue();
  }
  }
 
- const reqSeq = ++state.newsLoadSeq;
  stopPlayNews();
  const item = state.newsQueue[state.activeNewsIndex];
- if (!item) return;
  const cefr = state.userProfile?.cefr || 'B1';
  const meta = CEFR_META[cefr] || CEFR_META.B1;
 
@@ -2407,13 +2494,10 @@ function renderNewsQueue() {
  try {
  scriptData = await callGeminiWithSearch(fullPrompt);
  } catch (err) {
- if (reqSeq !== state.newsLoadSeq) return;
  modeBadge.classList.add('hidden');
  subBox.innerHTML = `<div class="text-xs text-rose-600 font-bold py-6 text-center">❌ 全文生成失敗：${err.message}</div>`;
  return;
  }
-
- if (reqSeq !== state.newsLoadSeq) return;
 
  if (!scriptData || !scriptData.sentences?.length) {
  modeBadge.classList.add('hidden');
@@ -2438,14 +2522,14 @@ function renderNewsQueue() {
 
  markNewsAsSeen(item);
  playNewsFrom(0);
-}
+ }
 
  function renderNewsSubtitles() {
  const subBox = document.getElementById('news-subtitles');
  subBox.innerHTML = state.activeSentences.map((s, i) => `
  <div id="sub-line-${i}" onclick="playSingleSentence(${i})" class="p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
- <div class="text-sm font-bold text-slate-900 leading-relaxed">${s.en}</div>
- <div class="text-xs text-slate-500 mt-1">${s.zh}</div>
+ <div class="text-sm font-bold text-slate-900 leading-relaxed">${escHtml(s.en)}</div>
+ <div class="text-xs text-slate-500 mt-1">${escHtml(s.zh)}</div>
  </div>`).join('');
  }
 
@@ -2453,8 +2537,8 @@ function renderNewsQueue() {
  if (!vocabArr.length) return;
  document.getElementById('news-vocab-box').classList.remove('hidden');
  document.getElementById('news-vocab-list').innerHTML = vocabArr.map(v => `
- <button onclick="saveVocabWord('${v.word.replace(/'/g, "\\'")}', '${(v.zh||'').replace(/'/g, "\\'")}', '${(v.example||'').replace(/'/g, "\\'")}', '新聞')" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg text-xs text-left">
- <span class="font-bold text-sky-800">＋🔊 ${v.word}</span> <span class="text-slate-600">${v.zh}</span>
+ <button onclick="saveVocabWord('${jsArg(v.word)}', '${jsArg((v.zh||''))}', '${jsArg((v.example||''))}', '新聞')" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg text-xs text-left">
+ <span class="font-bold text-sky-800">＋🔊 ${escHtml(v.word)}</span> <span class="text-slate-600">${escHtml(v.zh)}</span>
  </button>`).join('');
  }
 
@@ -2472,7 +2556,7 @@ function renderNewsQueue() {
  if (idx >= state.activeSentences.length) {
  stopPlayNews();
  const item = state.newsQueue[state.activeNewsIndex];
- if (item) logActivity('新聞', '聽完：' + item.title.slice(0, 45), state.activeSentences.length >= 10 ? 4 : 2);
+ if (item) logActivity('新聞', '聽完：' + item.title.slice(0, 45), estimateNewsMinutes(state.activeSentences));
  if (state.autoNextNews && state.activeNewsIndex + 1 < state.newsQueue.length) {
  setTimeout(() => nextNewsArticle(), 1200);
  }
@@ -2568,7 +2652,7 @@ function renderNewsQueue() {
  '狀態': '已播放',
  '記錄時間': getNowStr()
  });
- localStorage.setItem('coach_news_hist_v2', JSON.stringify(state.newsHistory.slice(0, 300)));
+ persistLocal('newsHistory');
  if (state.gasUrl) {
  callCloud({
  action: 'logNews',
@@ -2578,7 +2662,7 @@ function renderNewsQueue() {
  title: item.title,
  link: item.link,
  status: '已播放',
- minutes: 2
+ minutes: estimateNewsMinutes(state.activeSentences)
  });
  }
  }
@@ -2675,25 +2759,25 @@ function renderNewsQueue() {
  function renderScenarioResult(data) {
  const out = document.getElementById('ai-output');
  const vocabHtml = (data.vocab || []).map(v => `
- <button onclick="saveVocabWord('${v.word.replace(/'/g,"\\'")}', '${(v.zh||'').replace(/'/g,"\\'")}', '${(v.example||'').replace(/'/g,"\\'")}', '場景速成')" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg text-xs">
- <span class="font-bold text-sky-800">＋🔊 ${v.word}</span> <span class="text-slate-600">${v.zh}</span>
+ <button onclick="saveVocabWord('${jsArg(v.word)}', '${jsArg((v.zh||''))}', '${jsArg((v.example||''))}', '場景速成')" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg text-xs">
+ <span class="font-bold text-sky-800">＋🔊 ${escHtml(v.word)}</span> <span class="text-slate-600">${escHtml(v.zh)}</span>
  </button>`).join('');
  const phrasesHtml = (data.phrases || []).map(p => `
  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
  <div class="flex justify-between items-center">
- <span class="text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">${p.role}</span>
+ <span class="text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">${escHtml(p.role)}</span>
  <div class="flex gap-2">
- <button onclick="speakText(\`${p.en.replace(/"/g,'&quot;')}\`)" class="text-xs font-bold text-slate-700">🔊 朗讀</button>
- <button onclick="setPracticeTarget(\`${p.en.replace(/"/g,'&quot;')}\`, \`${(p.zh||'').replace(/"/g,'&quot;')}\`)" class="text-xs font-bold text-indigo-600">🎯 跟讀</button>
+ <button onclick="speakText('${jsArg(p.en)}')" class="text-xs font-bold text-slate-700">🔊 朗讀</button>
+ <button onclick="setPracticeTarget('${jsArg(p.en)}', '${jsArg((p.zh||''))}')" class="text-xs font-bold text-indigo-600">🎯 跟讀</button>
  </div>
  </div>
- <div class="font-bold text-slate-900 text-sm">${p.en}</div>
- <div class="text-xs text-slate-500">${p.zh}</div>
+ <div class="font-bold text-slate-900 text-sm">${escHtml(p.en)}</div>
+ <div class="text-xs text-slate-500">${escHtml(p.zh)}</div>
  </div>`).join('');
  const qaHtml = (data.qa || []).map(item => `
  <div class="p-3 bg-amber-50/70 rounded-xl border border-amber-200 text-xs space-y-1">
- <div class="font-bold text-amber-900">❓ ${item.q}</div>
- <div class="text-slate-800">💡 ${item.a} <button onclick="speakText(\`${item.a.replace(/"/g,'&quot;')}\`)" class="ml-1 text-indigo-600 font-bold">🔊</button></div>
+ <div class="font-bold text-amber-900">❓ ${escHtml(item.q)}</div>
+ <div class="text-slate-800">💡 ${escHtml(item.a)} <button onclick="speakText('${jsArg(item.a)}')" class="ml-1 text-indigo-600 font-bold">🔊</button></div>
  </div>`).join('');
 
  out.innerHTML = `<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
@@ -2730,17 +2814,17 @@ function renderNewsQueue() {
  const cards = (data.versions || []).map(v => `
  <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
  <div class="flex justify-between items-center">
- <span class="text-xs font-bold text-indigo-700">${v.style}</span>
+ <span class="text-xs font-bold text-indigo-700">${escHtml(v.style)}</span>
  <div class="flex gap-2">
- <button onclick="speakText(\`${v.en.replace(/"/g,'&quot;')}\`)" class="text-xs font-bold text-slate-700">🔊 朗讀</button>
- <button onclick="setPracticeTarget(\`${v.en.replace(/"/g,'&quot;')}\`, \`${input.replace(/"/g,'&quot;')}\`)" class="text-xs font-bold text-indigo-600">🎯 跟讀</button>
+ <button onclick="speakText('${jsArg(v.en)}')" class="text-xs font-bold text-slate-700">🔊 朗讀</button>
+ <button onclick="setPracticeTarget('${jsArg(v.en)}', '${jsArg(input)}')" class="text-xs font-bold text-indigo-600">🎯 跟讀</button>
  </div>
  </div>
- <div class="font-bold text-slate-900 text-sm">${v.en}</div>
- <div class="text-[11px] text-emerald-700">💡 ${v.tip}</div>
+ <div class="font-bold text-slate-900 text-sm">${escHtml(v.en)}</div>
+ <div class="text-[11px] text-emerald-700">💡 ${escHtml(v.tip)}</div>
  </div>`).join('');
  const nw = data.new_word;
- const nwBtn = nw && nw.word ? `<button onclick="saveVocabWord('${nw.word.replace(/'/g,"\\'")}', '${(nw.zh||'').replace(/'/g,"\\'")}', '${(nw.example||'').replace(/'/g,"\\'")}', '智慧翻譯')" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-lg text-xs font-bold text-sky-800">＋ 收錄推薦字：${nw.word} (${nw.zh || ''})</button>` : '';
+ const nwBtn = nw && nw.word ? `<button onclick="saveVocabWord('${jsArg(nw.word)}', '${jsArg((nw.zh||''))}', '${jsArg((nw.example||''))}', '智慧翻譯')" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-lg text-xs font-bold text-sky-800">＋ 收錄推薦字：${escHtml(nw.word)} (${escHtml(nw.zh || '')})</button>` : '';
  out.innerHTML = `<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">${cards}${nwBtn}</div>`;
  }
 
@@ -2794,6 +2878,7 @@ function renderNewsQueue() {
 
  const vocabText = (result.vocab || []).map(v => typeof v === 'string' ? v : `${v.word}（${v.zh}）`);
  let savedImgUrl = dataUrl;
+ let cloudOk = false;
  if (state.gasUrl) {
  cloudMsg.innerText = '☁️ 正在自動歸檔至 Google 雲端硬碟...';
  const uploadRes = await callCloud({
@@ -2807,6 +2892,7 @@ function renderNewsQueue() {
  });
  if (uploadRes?.ok) {
  savedImgUrl = uploadRes.photo.imgUrl;
+ cloudOk = true;
  cloudMsg.innerText = '✅ 已自動存入雲端硬碟「隨手拍圖庫」，之後隨時都能點開複習！';
  } else {
  cloudMsg.innerText = '⚠️ 雲端歸檔失敗，已暫存本機。';
@@ -2815,6 +2901,10 @@ function renderNewsQueue() {
  cloudMsg.innerText = '💡 已暫存本機（設定雲端後端網址即可永久同步至 Google 雲端硬碟）。';
  }
 
+ if (!cloudOk) {
+ // 只存本機時改存小縮圖，避免塞爆瀏覽器儲存空間
+ savedImgUrl = (await compressImage(file, 420, 0.6)).dataUrl;
+ }
  state.photos.unshift({
  '使用者ID': state.currentUser,
  '圖片連結': savedImgUrl,
@@ -2823,9 +2913,9 @@ function renderNewsQueue() {
  '關鍵單字': vocabText.join('、'),
  '建立時間': getNowStr()
  });
- localStorage.setItem('coach_photos_v2', JSON.stringify(state.photos.slice(0, 50)));
+ persistLocal('photos');
  renderPhotoGallery();
- logActivity('隨手拍', result.summary.slice(0, 45), 1);
+ logActivity('隨手拍', String(result.summary || '').slice(0, 45), 1);
  }
 
  function runSamplePhoto() {
@@ -2833,7 +2923,7 @@ function renderNewsQueue() {
  summary: '咖啡廳英文菜單：提供手沖咖啡、燕麥奶拿鐵與客製化冰塊甜度。',
  speak_prompts: [
  { en: 'Could I get an iced oat milk latte with less ice, please?', zh: '請問可以給我一杯少冰的燕麥奶拿鐵嗎？' },
- { en: 'What is your most popular pour-over coffee today?', zh: '你們今天最受歡迎的手沖咖啡是哪一款？' }
+ { en: 'What\'s your most popular pour-over coffee today?', zh: '你們今天最受歡迎的手沖咖啡是哪一款？' }
  ],
  vocab: [{ word: 'oat milk', zh: '燕麥奶' }, { word: 'pour-over', zh: '手沖咖啡' }]
  });
@@ -2846,20 +2936,20 @@ function renderNewsQueue() {
  <div class="flex justify-between items-center">
  <span class="text-xs font-bold text-emerald-800">🗣️ 現場直接開口</span>
  <div class="flex gap-2">
- <button onclick="speakText(\`${p.en.replace(/"/g,'&quot;')}\`)" class="text-xs font-bold text-slate-700">🔊 朗讀</button>
- <button onclick="setPracticeTarget(\`${p.en.replace(/"/g,'&quot;')}\`, \`${(p.zh||'').replace(/"/g,'&quot;')}\`)" class="text-xs font-bold text-emerald-700">🎯 跟讀</button>
+ <button onclick="speakText('${jsArg(p.en)}')" class="text-xs font-bold text-slate-700">🔊 朗讀</button>
+ <button onclick="setPracticeTarget('${jsArg(p.en)}', '${jsArg((p.zh||''))}')" class="text-xs font-bold text-emerald-700">🎯 跟讀</button>
  </div>
  </div>
- <div class="font-bold text-slate-900 text-sm">${p.en}</div>
- <div class="text-xs text-slate-600">${p.zh}</div>
+ <div class="font-bold text-slate-900 text-sm">${escHtml(p.en)}</div>
+ <div class="text-xs text-slate-600">${escHtml(p.zh)}</div>
  </div>`).join('');
  const vocabBtns = (data.vocab || []).map(v => {
  const w = typeof v === 'string' ? v : v.word;
  const z = typeof v === 'string' ? '' : v.zh;
- return `<button onclick="saveVocabWord('${w.replace(/'/g,"\\'")}', '${(z||'').replace(/'/g,"\\'")}', '', '隨手拍')" class="px-2.5 py-1 bg-sky-50 border border-sky-200 rounded-lg text-xs font-bold text-sky-800">＋ ${w} ${z ? '('+z+')' : ''}</button>`;
+ return `<button onclick="saveVocabWord('${jsArg(w)}', '${jsArg((z||''))}', '', '隨手拍')" class="px-2.5 py-1 bg-sky-50 border border-sky-200 rounded-lg text-xs font-bold text-sky-800">＋ ${escHtml(w)} ${z ? '('+escHtml(z)+')' : ''}</button>`;
  }).join('');
  out.innerHTML = `<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
- <div class="text-sm font-bold text-slate-800">📋 畫面解析：${data.summary}</div>
+ <div class="text-sm font-bold text-slate-800">📋 畫面解析：${escHtml(data.summary)}</div>
  ${prompts}
  <div class="flex flex-wrap gap-1.5 pt-1">${vocabBtns}</div>
  </div>`;
@@ -2873,11 +2963,11 @@ function renderNewsQueue() {
  }
  box.innerHTML = state.photos.map((p, idx) => `
  <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex flex-col">
- <img src="${p['圖片連結']}" class="h-32 w-full object-cover bg-slate-200" alt="隨手拍" onerror="this.style.display='none'" />
+ <img src="${escHtml(p['圖片連結'])}" class="h-32 w-full object-cover bg-slate-200" alt="隨手拍" onerror="this.style.display='none'" />
  <div class="p-3 space-y-1.5 flex-1 flex flex-col justify-between">
  <div>
- <div class="text-[10px] text-slate-400">${p['建立時間'] || ''}</div>
- <div class="text-xs font-bold text-slate-800 line-clamp-2 mt-0.5">${p['AI摘要'] || ''}</div>
+ <div class="text-[10px] text-slate-400">${escHtml(p['建立時間'] || '')}</div>
+ <div class="text-xs font-bold text-slate-800 line-clamp-2 mt-0.5">${escHtml(p['AI摘要'] || '')}</div>
  </div>
  <button onclick="openSavedPhoto(${idx})" class="w-full py-1.5 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold">🗣️ 打開例句複習</button>
  </div>
@@ -2911,12 +3001,15 @@ function renderNewsQueue() {
  '建立時間': getNowStr()
  });
  if (!options.deferRender) {
- localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
+ persistLocal('vocab');
  updateDashboard();
  renderVocabList();
  }
  if (state.gasUrl) {
- callCloud({ action: 'addVocab', userId: state.currentUser, word: clean, zh, example, source });
+ const payload = { action: 'addVocab', userId: state.currentUser, word: clean, zh, example, source };
+ // 批次收錄時先排隊，之後限速上傳，避免同時打幾十個請求讓試算表漏寫
+ if (options.cloudQueue) options.cloudQueue.push(payload);
+ else callCloud(payload);
  }
  return true;
  }
@@ -2933,6 +3026,36 @@ function renderNewsQueue() {
  return alert('目前還沒有 AI 生成的新俚語！請先按「✨ AI 再出 6 句新俚語」。');
  }
 
+ const btn = document.getElementById('btn-save-all-ai-idioms');
+ if (btn) {
+ btn.disabled = true;
+ btn.innerText = '⏳ 批次收錄中...';
+ }
+ let addedCount = 0;
+ const cloudQueue = [];
+ let skippedCount = 0;
+ try {
+ for (const item of extraAiIdioms) {
+ const ok = await saveVocabWord(item.phrase, item.zh, item.ex, 'AI道地俚語', { silent: true, deferRender: true, cloudQueue });
+ if (ok) addedCount += 1;
+ else skippedCount += 1;
+ }
+ if (cloudQueue.length) await runPool(cloudQueue.map(pl => () => callCloud(pl)), 2);
+ if (addedCount > 0) {
+ persistLocal('vocab');
+ updateDashboard();
+ renderVocabList();
+ logActivity('詞彙收錄', `一鍵收錄 ${addedCount} 句 AI 俚語`, addedCount);
+ }
+ alert(`✅ 收錄完成！新增 ${addedCount} 句至詞彙庫${skippedCount ? `（已跳過 ${skippedCount} 句重複）` : ''}。`);
+ } finally {
+ if (btn) {
+ btn.disabled = false;
+ btn.innerHTML = `📥 一鍵全部收錄 AI 俚語 (<span id="ai-idiom-badge-count">${extraAiIdioms.length}</span>)`;
+ }
+ }
+ }
+
  async function saveAllWrongQuizWordsToVocab() {
  const list = Array.isArray(state.quizWrongList) ? state.quizWrongList : [];
  if (!list.length) {
@@ -2944,6 +3067,7 @@ function renderNewsQueue() {
  btn.innerText = '⏳ 批次收錄錯題中...';
  }
  let addedCount = 0;
+ const cloudQueue = [];
  let skippedCount = 0;
  const seenInBatch = new Set();
  try {
@@ -2958,12 +3082,13 @@ function renderNewsQueue() {
  seenInBatch.add(key);
  const zh = String(w['中文解釋'] || '').trim();
  const ex = String(w['例句'] || '').trim();
- const ok = await saveVocabWord(word, zh, ex, '抽考錯題', { silent: true, deferRender: true });
+ const ok = await saveVocabWord(word, zh, ex, '抽考錯題', { silent: true, deferRender: true, cloudQueue });
  if (ok) addedCount += 1;
  else skippedCount += 1;
  }
+ if (cloudQueue.length) await runPool(cloudQueue.map(pl => () => callCloud(pl)), 2);
  if (addedCount > 0) {
- localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
+ persistLocal('vocab');
  updateDashboard();
  renderVocabList();
  logActivity('詞彙收錄', `一鍵收錄 ${addedCount} 個抽考錯題`, addedCount);
@@ -2973,33 +3098,6 @@ function renderNewsQueue() {
  if (btn) {
  btn.disabled = false;
  btn.innerHTML = `📥 一鍵全部收錄錯題 (<span id="quiz-wrong-count">${list.length}</span>)`;
- }
- }
- }
- const btn = document.getElementById('btn-save-all-ai-idioms');
- if (btn) {
- btn.disabled = true;
- btn.innerText = '⏳ 批次收錄中...';
- }
- let addedCount = 0;
- let skippedCount = 0;
- try {
- for (const item of extraAiIdioms) {
- const ok = await saveVocabWord(item.phrase, item.zh, item.ex, 'AI道地俚語', { silent: true, deferRender: true });
- if (ok) addedCount += 1;
- else skippedCount += 1;
- }
- if (addedCount > 0) {
- localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
- updateDashboard();
- renderVocabList();
- logActivity('詞彙收錄', `一鍵收錄 ${addedCount} 句 AI 俚語`, addedCount);
- }
- alert(`✅ 收錄完成！新增 ${addedCount} 句至詞彙庫${skippedCount ? `（已跳過 ${skippedCount} 句重複）` : ''}。`);
- } finally {
- if (btn) {
- btn.disabled = false;
- btn.innerHTML = `📥 一鍵全部收錄 AI 俚語 (<span id="ai-idiom-badge-count">${extraAiIdioms.length}</span>)`;
  }
  }
  }
@@ -3029,15 +3127,15 @@ function renderNewsQueue() {
  return `<div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1.5">
  <div class="flex justify-between items-start gap-2">
  <div>
- <div class="font-bold text-indigo-700 text-sm">${v['單字']}</div>
- <div class="text-xs text-slate-600">${v['中文解釋'] || '（尚無中文解釋）'}</div>
+ <div class="font-bold text-indigo-700 text-sm">${escHtml(v['單字'])}</div>
+ <div class="text-xs text-slate-600">${escHtml(v['中文解釋'] || '（尚無中文解釋）')}</div>
  </div>
- <button onclick="speakText('${String(v['單字']).replace(/'/g,"\\'")}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs">🔊</button>
+ <button onclick="speakText('${jsArg(String(v['單字']))}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs">🔊</button>
  </div>
- ${v['例句'] ? `<div class="text-[11px] text-slate-500 italic">${v['例句']}</div>` : ''}
+ ${v['例句'] ? `<div class="text-[11px] text-slate-500 italic">${escHtml(v['例句'])}</div>` : ''}
  <div class="flex justify-between items-center text-[10px] text-slate-400 pt-1 border-t border-slate-100">
  <span class="text-amber-500">${stars}</span>
- <span>對 ${v['正確次數']||0} / 錯 ${v['錯誤次數']||0}｜${v['來源']||'練習'}</span>
+ <span>對 ${v['正確次數']||0} / 錯 ${v['錯誤次數']||0}｜${escHtml(v['來源']||'練習')}</span>
  </div>
  </div>`;
  }).join('');
@@ -3197,14 +3295,14 @@ function renderNewsQueue() {
  stage.innerHTML = `
  <div class="text-xs text-slate-500">請問這個單字的中文意思是？ <span class="px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-bold">${target['等級'] || state.userProfile?.cefr || 'B1'}</span></div>
  <div class="text-2xl font-black text-indigo-700 flex items-center justify-center gap-2">
- <span>${target['單字']}</span>
- <button onclick="speakText('${String(target['單字']).replace(/'/g,"\\'")}')" class="text-base bg-slate-100 px-2.5 py-1 rounded-lg">🔊</button>
+ <span>${escHtml(target['單字'])}</span>
+ <button onclick="speakText('${jsArg(String(target['單字']))}')" class="text-base bg-slate-100 px-2.5 py-1 rounded-lg">🔊</button>
  </div>
- ${target['例句'] ? `<div class="text-xs text-slate-500 italic">"${target['例句']}"</div>` : ''}
+ ${target['例句'] ? `<div class="text-xs text-slate-500 italic">"${escHtml(target['例句'])}"</div>` : ''}
  <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
  ${options.map(opt => `
- <button onclick="checkMeaningAnswer('${String(opt['單字']).replace(/'/g,"\\'")}', this)" class="quiz-opt-btn p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 transition">
- ${opt['中文解釋'] || opt['單字']}
+ <button onclick="checkMeaningAnswer('${jsArg(String(opt['單字']))}', this)" class="quiz-opt-btn p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 transition">
+ ${escHtml(opt['中文解釋'] || opt['單字'])}
  </button>`).join('')}
  </div>
  <div id="quiz-feedback" class="text-sm font-bold pt-2"></div>`;
@@ -3212,10 +3310,10 @@ function renderNewsQueue() {
  } else {
  stage.innerHTML = `
  <div class="text-xs text-slate-500">請按下麥克風，清楚唸出這個單字：</div>
- <div class="text-2xl font-black text-indigo-700">${target['單字']}</div>
- <div class="text-sm text-slate-600">${target['中文解釋'] || ''}</div>
+ <div class="text-2xl font-black text-indigo-700">${escHtml(target['單字'])}</div>
+ <div class="text-sm text-slate-600">${escHtml(target['中文解釋'] || '')}</div>
  <div class="flex justify-center gap-3 pt-2">
- <button onclick="speakText('${String(target['單字']).replace(/'/g,"\\'")}')" class="px-4 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">🔊 聽發音</button>
+ <button onclick="speakText('${jsArg(String(target['單字']))}')" class="px-4 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">🔊 聽發音</button>
  <button id="quiz-mic-btn" onclick="toggleSpeechRecognition('quiz')" class="px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold rounded-xl shadow">🎙️ 按下唸出這個單字</button>
  </div>
  <div id="quiz-feedback" class="text-sm font-bold pt-2"></div>`;
@@ -3245,7 +3343,7 @@ function renderNewsQueue() {
  } else {
  state.quizWrongList.push(target);
  btnEl.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-700');
- fb.innerHTML = `<span class="text-rose-600">❌ 正確意思：${target['中文解釋']}</span> <button onclick="nextQuizQuestion()" class="ml-2 px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs">${nextLabel}</button>`;
+ fb.innerHTML = `<span class="text-rose-600">❌ 正確意思：${escHtml(target['中文解釋'])}</span> <button onclick="nextQuizQuestion()" class="ml-2 px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs">${nextLabel}</button>`;
  }
  updateQuizScoreboard();
  recordQuizResult(target['單字'], ok, '意思抽考');
@@ -3254,9 +3352,9 @@ function renderNewsQueue() {
  function evaluatePronunciationQuiz(transcript) {
  if (state.quizAnsweredCurrent) return;
  const target = state.quizCurrentWord;
- const targetClean = String(target['單字']).toLowerCase().trim();
- const spokenClean = transcript.toLowerCase().trim();
- const ok = spokenClean.includes(targetClean) || targetClean.includes(spokenClean);
+ const targetWords = wordsOf(target['單字']);
+ const spokenSet = new Set(wordsOf(transcript));
+ const ok = targetWords.length > 0 && spokenSet.size > 0 && targetWords.every(w => spokenSet.has(w));
  const fb = document.getElementById('quiz-feedback');
  const isLast = state.quizIndex + 1 >= state.quizRoundWords.length;
  const nextLabel = isLast ? '查看本局成績 🏆' : '下一題 →';
@@ -3264,10 +3362,10 @@ function renderNewsQueue() {
  state.quizAnsweredCurrent = true;
  if (ok) {
  state.quizScore += 10;
- fb.innerHTML = `<span class="text-emerald-600">✅ 發音過關！+10 分（聽到：${transcript}）</span> <button onclick="nextQuizQuestion()" class="ml-2 px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs">${nextLabel}</button>`;
+ fb.innerHTML = `<span class="text-emerald-600">✅ 發音過關！+10 分（聽到：${escHtml(transcript)}）</span> <button onclick="nextQuizQuestion()" class="ml-2 px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs">${nextLabel}</button>`;
  } else {
  state.quizWrongList.push(target);
- fb.innerHTML = `<span class="text-rose-600">⚠️ 系統聽到「${transcript}」</span> <button onclick="nextQuizQuestion()" class="ml-2 px-3.5 py-1.5 bg-slate-700 text-white rounded-lg text-xs">${nextLabel}</button>`;
+ fb.innerHTML = `<span class="text-rose-600">⚠️ 系統聽到「${escHtml(transcript)}」，再多聽幾次示範</span> <button onclick="nextQuizQuestion()" class="ml-2 px-3.5 py-1.5 bg-slate-700 text-white rounded-lg text-xs">${nextLabel}</button>`;
  }
  updateQuizScoreboard();
  recordQuizResult(target['單字'], ok, '發音抽考');
@@ -3292,8 +3390,8 @@ function renderNewsQueue() {
  </div>
  <div class="flex flex-wrap gap-1.5">
  ${state.quizWrongList.map(w => `
- <button onclick="saveVocabWord('${String(w['單字']).replace(/'/g,"\'")}', '${String(w['中文解釋']||'').replace(/'/g,"\'")}', '${String(w['例句']||'').replace(/'/g,"\'")}', '抽考錯題')" class="px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-xs font-bold text-slate-800">
- 🔊 ${w['單字']} <span class="font-normal text-slate-500">(${w['中文解釋']})</span>
+ <button onclick="saveVocabWord('${jsArg(String(w['單字']))}', '${jsArg(String(w['中文解釋']||''))}', '${jsArg(String(w['例句']||''))}', '抽考錯題')" class="px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-xs font-bold text-slate-800">
+ 🔊 ${escHtml(w['單字'])} <span class="font-normal text-slate-500">(${escHtml(w['中文解釋'])})</span>
  </button>`).join('')}
  </div>
  </div>`
@@ -3312,7 +3410,7 @@ function renderNewsQueue() {
  </div>
  </div>`;
 
- logActivity('抽考', `完成 10 題抽考（${state.quizScore}/${maxScore} 分）`, state.quizScore);
+ logActivity('抽考', `完成 ${total} 題${state.quizMode === 'pronunciation' ? '發音' : '意思'}抽考（${state.quizScore}/${maxScore} 分）`, state.quizScore);
  }
 
  function recordQuizResult(word, isCorrect, label) {
@@ -3321,7 +3419,7 @@ function renderNewsQueue() {
  state.vocab[idx]['熟練度'] = isCorrect ? Math.min(5, Number(state.vocab[idx]['熟練度']||0) + 1) : Math.max(0, Number(state.vocab[idx]['熟練度']||0) - 1);
  if (isCorrect) state.vocab[idx]['正確次數'] = Number(state.vocab[idx]['正確次數']||0) + 1;
  else state.vocab[idx]['錯誤次數'] = Number(state.vocab[idx]['錯誤次數']||0) + 1;
- localStorage.setItem('coach_vocab_v2', JSON.stringify(state.vocab));
+ persistLocal('vocab');
  }
  if (state.gasUrl) {
  callCloud({ action: 'updateVocabQuiz', userId: state.currentUser, word, isCorrect });
@@ -3334,6 +3432,7 @@ function renderNewsQueue() {
  const meta = CEFR_META[val] || CEFR_META.B1;
  const cur = getUserLevelProfile(state.currentUser);
  saveUserLevelProfile({ ...cur, cefr: val, estVocab: meta.estVocab, testedAt: getNowStr() });
+ logActivity('程度測驗', `手動設定程度：${val}（詞彙量約 ${meta.estVocab} 字）`, 0);
  if (!state.placement.active) renderPlacementIntro();
  }
 
@@ -3373,7 +3472,7 @@ function renderNewsQueue() {
  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
  <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
  <div class="text-xs font-bold text-indigo-700">Part 1｜詞彙階梯（6 題）</div>
- <p class="text-[11px] text-slate-600">從 A1 基礎到 C1 進階，精準推估你的實際詞彙量。</p>
+ <p class="text-[11px] text-slate-600">從 A1 基礎到 C1 進階，推估你的大約詞彙量。</p>
  </div>
  <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
  <div class="text-xs font-bold text-emerald-700">Part 2｜短文閱讀（2 題）</div>
@@ -3435,12 +3534,12 @@ function renderNewsQueue() {
  <span class="text-[11px] font-bold px-2.5 py-0.5 bg-indigo-100 text-indigo-700 rounded-full">難度：${q.level}</span>
  <div class="text-2xl font-black text-indigo-700 flex items-center justify-center gap-2">
  <span>${q.word}</span>
- <button onclick="speakText('${q.word}')" class="text-base bg-slate-100 px-2.5 py-1 rounded-lg">🔊</button>
+ <button onclick="speakText('${jsArg(q.word)}')" class="text-base bg-slate-100 px-2.5 py-1 rounded-lg">🔊</button>
  </div>
  <div class="text-xs text-slate-500 italic">"${q.prompt}"</div>
  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
  ${opts.map(opt => `
- <button onclick="answerPlacementChoice('${opt.replace(/'/g,"\\'")}', this)" class="pl-opt-btn p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 transition">${opt}</button>`).join('')}
+ <button onclick="answerPlacementChoice('${jsArg(opt)}', this)" class="pl-opt-btn p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 transition">${opt}</button>`).join('')}
  </div>
  <div id="placement-feedback" class="text-sm font-bold pt-2"></div>
  </div>`;
@@ -3452,13 +3551,13 @@ function renderNewsQueue() {
  <div class="space-y-3">
  <div class="flex items-center justify-between">
  <span class="text-[11px] font-bold px-2.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full">閱讀難度：${q.level}</span>
- <button onclick="speakText(\`${q.passage.replace(/"/g,'&quot;')}\`)" class="text-xs font-bold text-indigo-600">🔊 朗讀短文</button>
+ <button onclick="speakText('${jsArg(q.passage)}')" class="text-xs font-bold text-indigo-600">🔊 朗讀短文</button>
  </div>
  <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 leading-relaxed font-medium">${q.passage}</div>
  <div class="font-bold text-sm text-slate-900 pt-1">❓ ${q.question}</div>
  <div class="grid grid-cols-1 gap-2">
  ${opts.map(opt => `
- <button onclick="answerPlacementChoice('${opt.replace(/'/g,"\\'")}', this)" class="pl-opt-btn p-3 text-left bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-800 transition">${opt}</button>`).join('')}
+ <button onclick="answerPlacementChoice('${jsArg(opt)}', this)" class="pl-opt-btn p-3 text-left bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-800 transition">${opt}</button>`).join('')}
  </div>
  <div id="placement-feedback" class="text-sm font-bold pt-1 text-center"></div>
  </div>`;
@@ -3472,7 +3571,7 @@ function renderNewsQueue() {
  <div class="text-xs text-slate-500">${q.zh}</div>
  </div>
  <div class="flex flex-wrap justify-center gap-2.5">
- <button onclick="speakText(\`${q.display.replace(/"/g,'&quot;')}\`)" class="px-4 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">🔊 先聽示範</button>
+ <button onclick="speakText('${jsArg(q.display)}')" class="px-4 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">🔊 先聽示範</button>
  <button id="placement-mic-btn" onclick="toggleSpeechRecognition('placement')" class="px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold rounded-xl shadow">🎙️ 按下唸出這句話</button>
  <button id="placement-skip-btn" onclick="skipPlacementSpeaking()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl border border-slate-300">略過這題 →</button>
  </div>
@@ -3511,8 +3610,8 @@ function renderNewsQueue() {
  if (skipBtn) skipBtn.disabled = true;
 
  const step = pl.steps[pl.idx];
- const targetWords = step.data.sentence.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
- const spokenWords = new Set(transcript.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean));
+ const targetWords = wordsOf(step.data.sentence);
+ const spokenWords = new Set(wordsOf(transcript));
  let matched = 0;
  targetWords.forEach(w => { if (spokenWords.has(w)) matched += 1; });
  const ratio = targetWords.length ? Math.round((matched / targetWords.length) * 100) : 0;
@@ -3522,7 +3621,7 @@ function renderNewsQueue() {
  const isLast = pl.idx + 1 >= pl.steps.length;
  fb.innerHTML = `
  <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs space-y-1.5">
- <div class="text-slate-700">系統聽到：「<b>${transcript}</b>」</div>
+ <div class="text-slate-700">系統聽到：「<b>${escHtml(transcript)}</b>」</div>
  <div class="text-emerald-700 font-bold">口說關鍵字匹配度：${ratio}%</div>
  <button onclick="nextPlacementStep()" class="px-4 py-1.5 bg-violet-600 text-white rounded-lg text-xs font-bold">${isLast ? '產出專業程度報告 🏆' : '下一題 →'}</button>
  </div>`;
@@ -3617,8 +3716,8 @@ function renderNewsQueue() {
  box.innerHTML = list.slice(0, 60).map(l => `
  <div class="py-2.5 flex items-center justify-between gap-2">
  <div class="min-w-0">
- <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold mr-1.5">${l['動作類型']}</span>
- <span class="text-slate-800">${l['內容摘要'] || ''}</span>
+ <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold mr-1.5">${escHtml(l['動作類型'])}</span>
+ <span class="text-slate-800">${escHtml(l['內容摘要'] || '')}</span>
  </div>
  <div class="text-right shrink-0 text-[10px] text-slate-400">
  <div>${l['裝置類型'] || ''}</div>
@@ -3637,12 +3736,17 @@ function renderNewsQueue() {
  }
  const labels = days.map(d => d.slice(5));
 
- const newsMinPerDay = days.map(d => state.logs.filter(l => String(l['記錄時間']||'').startsWith(d) && l['動作類型'] === '新聞').reduce((s, l) => s + Number(l['數值'] || 2), 0));
- const speakPerDay = days.map(d => state.logs.filter(l => String(l['記錄時間']||'').startsWith(d) && (l['動作類型'] === '跟讀' || l['動作類型'] === '抽考' || l['動作類型'] === '程度測驗')).length);
+ // 新聞分鐘：優先用本機實際計時，沒有（換裝置）才用歷程估算
+ const newsMinPerDay = days.map(d => {
+ const timed = Math.round(parseInt(localStorage.getItem(newsSecKey(d)) || '0', 10) / 60);
+ const logged = state.logs.filter(l => normTime(l['記錄時間']).startsWith(d) && l['動作類型'] === '新聞').reduce((s, l) => s + Number(l['數值'] || 2), 0);
+ return Math.max(timed, logged);
+ });
+ const speakPerDay = days.map(d => state.logs.filter(l => normTime(l['記錄時間']).startsWith(d) && l['動作類型'] === '跟讀' && Number(l['數值'] || 0) >= 60).length);
 
- let runningVocab = state.vocab.filter(v => String(v['建立時間']||'').slice(0, 10) < days[0]).length;
+ let runningVocab = state.vocab.filter(v => normTime(v['建立時間']).slice(0, 10) < days[0]).length;
  const vocabCurve = days.map(d => {
- runningVocab += state.vocab.filter(v => String(v['建立時間']||'').startsWith(d)).length;
+ runningVocab += state.vocab.filter(v => normTime(v['建立時間']).startsWith(d)).length;
  return runningVocab;
  });
 
@@ -3655,7 +3759,7 @@ function renderNewsQueue() {
  labels,
  datasets: [
  { label: '新聞分鐘', data: newsMinPerDay, backgroundColor: '#6366f1', borderRadius: 4 },
- { label: '開口/測驗次數', data: speakPerDay, backgroundColor: '#10b981', borderRadius: 4 }
+ { label: '跟讀過關句數', data: speakPerDay, backgroundColor: '#10b981', borderRadius: 4 }
  ]
  },
  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
@@ -3821,10 +3925,10 @@ function renderNewsQueue() {
  const uid = String(u['使用者ID']);
  const prof = getUserLevelProfile(uid);
  return `
- <button onclick="switchUser('${uid.replace(/'/g,"\\'")}', '${String(u['PIN碼']||'').replace(/'/g,"\\'")}')" class="w-full flex items-center justify-between p-3 rounded-xl border ${uid === state.currentUser ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+ <button onclick="switchUser('${jsArg(uid)}')" class="w-full flex items-center justify-between p-3 rounded-xl border ${uid === state.currentUser ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
  <div class="text-left">
  <div class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
- <span>${u['名稱'] || uid}</span>
+ <span>${escHtml(u['名稱'] || uid)}</span>
  <span class="text-[10px] px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-black">${prof.cefr}</span>
  </div>
  <div class="text-[10px] text-slate-500">預估詞彙量：約 ${prof.estVocab} 字</div>
@@ -3836,51 +3940,61 @@ function renderNewsQueue() {
  }
  function closeUserModal() { document.getElementById('user-modal').classList.add('hidden'); }
 
- async function switchUser(userId, localPin) {
+ async function switchUser(userId) {
  if (userId === state.currentUser) { closeUserModal(); return; }
- const inputPin = prompt(`請輸入 ${userId} 的 PIN 碼（預設 1234）：`);
+ const inputPin = prompt(`請輸入 ${userId} 的 PIN 碼：`);
  if (inputPin === null) return;
  const cleanPin = String(inputPin).trim();
 
  if (state.gasUrl) {
  const verifyRes = await callCloud({ action: 'verifyPin', userId, pin: cleanPin });
- if (!verifyRes?.ok || !verifyRes.valid) return alert('PIN 碼不正確！');
- } else if (localPin && cleanPin !== String(localPin).trim()) {
- return alert('PIN 碼不正確！');
+ if (!verifyRes) return alert('雲端連線失敗，暫時無法驗證 PIN，請稍後再試。');
+ if (!verifyRes.ok || !verifyRes.valid) return alert('PIN 碼不正確！');
+ } else {
+ const localPin = String(state.users.find(u => String(u['使用者ID']) === userId)?.['PIN碼'] || '').trim();
+ if (localPin && cleanPin !== localPin) return alert('PIN 碼不正確！');
  }
 
+ activateUser(userId);
+ closeUserModal();
+ logActivity('登入', `切換使用者登入 (${userId})`, 1);
+ }
+
+ function activateUser(userId) {
+ stopPlayNews();
  state.currentUser = userId;
  state.quizRecentHistory = [];
  state.warroomSentenceDeck = [];
+ state.warroomSeenSentences = new Set();
  state.placement.active = false;
- localStorage.setItem('gemini_coach_user', userId);
- closeUserModal();
- syncUserDataFromCloud();
+ safeSetItem('gemini_coach_user', userId);
+ loadLocalUserData();
+ updateDashboard();
+ renderVocabList();
+ renderPhotoGallery();
+ renderActivityLogs();
  renderPlacementIntro();
- logActivity('登入', `切換使用者登入 (${userId})`, 1);
+ syncUserDataFromCloud();
  }
 
  async function createNewUser() {
  const name = document.getElementById('new-user-name').value.trim();
- const pin = document.getElementById('new-user-pin').value.trim() || '1234';
+ const pin = document.getElementById('new-user-pin').value.trim();
  if (!name) return alert('請輸入使用者名稱');
- const newUser = { '使用者ID': name, '名稱': name, 'PIN碼': pin, '新聞主題偏好': '科技|金融|台灣時事' };
- state.users.push(newUser);
- localStorage.setItem('coach_users', JSON.stringify(state.users));
+ if (!/^\d{4,6}$/.test(pin)) return alert('請設定 4～6 位數字的 PIN 碼');
+ if (state.users.some(u => String(u['使用者ID']).toLowerCase() === name.toLowerCase())) return alert('這個名稱已經有人用了，換一個吧！');
+ const newUser = { '使用者ID': name, '名稱': name, 'PIN碼': state.gasUrl ? '' : pin, '新聞主題偏好': '科技|金融|台灣時事' };
  if (state.gasUrl) {
- await callCloud({ action: 'addUser', userId: name, name, pin, topics: '科技|金融|台灣時事', goal: 15 });
+ const res = await callCloud({ action: 'addUser', userId: name, name, pin, topics: '科技|金融|台灣時事', goal: 15 });
+ if (!res?.ok) return alert('雲端建立帳號失敗，請確認網路後再試一次。');
  }
- state.currentUser = name;
- state.quizRecentHistory = [];
- state.warroomSentenceDeck = [];
- state.placement.active = false;
- localStorage.setItem('gemini_coach_user', name);
+ state.users.push(newUser);
+ safeSetItem('coach_users', JSON.stringify(state.users));
  document.getElementById('new-user-name').value = '';
  document.getElementById('new-user-pin').value = '';
  closeUserModal();
- syncUserDataFromCloud();
+ activateUser(name);
  switchTab('level');
- renderPlacementIntro();
  logActivity('登入', `新帳號建立並登入 (${name})`, 1);
  }
 
@@ -3896,13 +4010,23 @@ function renderNewsQueue() {
  <div class="text-xs text-slate-500">${s.zh}</div>
  </div>
  <div class="flex gap-2">
- <button onclick="speakText('${s.en}')" class="px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-bold">🔊 聽</button>
- <button onclick="setPracticeTarget('${s.en}', '${s.zh}')" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold">🎯 跟讀</button>
+ <button onclick="speakText('${jsArg(s.en)}')" class="px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-bold">🔊 聽</button>
+ <button onclick="setPracticeTarget('${jsArg(s.en)}', '${jsArg(s.zh)}')" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold">🎯 跟讀</button>
  </div>
  </div>`).join('');
  }
 
+ // iOS Safari：第一次點擊時解鎖語音，之後 AI 回應完才自動朗讀也不會被擋
+ document.addEventListener('click', () => {
+ try {
+ const u = new SpeechSynthesisUtterance(' ');
+ u.volume = 0;
+ window.speechSynthesis.speak(u);
+ } catch (e) {}
+ }, { once: true, capture: true });
+
  document.addEventListener('DOMContentLoaded', () => {
+ loadLocalUserData();
  renderStaticLists();
  switchTab('news');
  updateDashboard();
