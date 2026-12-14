@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
  <meta name="apple-mobile-web-app-capable" content="yes" />
  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
- <title>AI 英文口說教練 v4.2.2｜家庭分級全能作戰室</title>
+ <title>AI 英文口說教練 v4.3｜家庭分級全能作戰室</title>
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
  <style>
@@ -32,8 +32,12 @@
  .subtitle-active {
  background-color: #eef2ff;
  border-color: #6366f1;
- transform: scale(1.01);
  }
+ /* 逐字標示（卡拉 OK）＋片語中文註解 */
+ .kw { border-radius: 6px; padding: 0 2px; transition: background-color .12s, box-shadow .12s; }
+ .kw-on { background-color: #fef9c3; box-shadow: 0 0 0 2px #84cc16; color: #0f172a; }
+ .kchunk { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; background: rgba(99, 102, 241, .09); border-radius: 8px; padding: 0 4px 1px; margin: 0 1px 4px; line-height: 1.35; }
+ .kgloss { font-size: 11px; font-weight: 600; color: #4338ca; line-height: 1.2; white-space: nowrap; }
  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
@@ -46,7 +50,7 @@
  <div class="min-w-0">
  <div class="flex items-center gap-1.5">
  <h1 class="font-black text-base sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
- <button onclick="openVersionModal()" title="版本更新紀錄" class="text-[10px] font-bold px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full shrink-0">v4.2.2</button>
+ <button onclick="openVersionModal()" title="版本更新紀錄" class="text-[10px] font-bold px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full shrink-0">v4.3</button>
  </div>
  <div class="flex items-center gap-1.5 text-[11px] truncate">
  <span id="api-status-badge" class="text-amber-600 font-medium truncate">● 體驗模式</span>
@@ -133,7 +137,7 @@
  </div>
 
  <div class="flex items-center justify-center gap-6 sm:gap-8">
- <button onclick="speakText(document.getElementById('target-sentence').innerText)" aria-label="聽示範發音" class="w-14 h-14 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-xl flex items-center justify-center">🔊</button>
+ <button onclick="speakKaraoke(state.practiceTarget, document.getElementById('target-sentence'))" aria-label="聽示範發音" class="w-14 h-14 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-xl flex items-center justify-center">🔊</button>
  <button id="mic-btn" onclick="toggleSpeechRecognition('practice')" aria-label="開始說" class="w-24 h-24 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-4xl flex items-center justify-center ring-8 ring-indigo-100 shadow-lg transition">🎙️</button>
  <button onclick="nextPractice()" aria-label="換下一句" class="w-14 h-14 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-xl font-black text-slate-700 flex items-center justify-center">→</button>
  </div>
@@ -166,7 +170,8 @@
  </div>
 
  <!-- 捷徑 -->
- <div class="md:col-start-1 md:col-span-5 md:row-start-3 grid grid-cols-4 gap-2">
+ <div class="md:col-start-1 md:col-span-5 md:row-start-3 grid grid-cols-5 gap-2">
+ <button onclick="switchTab('warroom'); switchMode('quotes');" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">✨</span>金句</button>
  <button onclick="switchTab('news')" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">📰</span>新聞</button>
  <button onclick="switchTab('vocab'); switchVocabSub('quiz');" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">📝</span>抽考</button>
  <button onclick="switchTab('warroom'); switchMode('live');" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">⚡</span>翻譯</button>
@@ -272,7 +277,8 @@
  <!-- ==================== 分頁 2：即時作戰室（含即時翻譯＋場景速成＋多語氣翻譯＋隨手拍） ==================== -->
  <section id="panel-warroom" class="hidden space-y-4 sm:space-y-5">
  <div class="flex flex-wrap items-center justify-between gap-2">
- <div class="grid grid-cols-4 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto">
+ <div class="flex gap-1.5 sm:gap-2 w-full sm:w-auto overflow-x-auto pb-1">
+ <button onclick="switchMode('quotes')" id="mode-quotes" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">✨ 金句跟讀</button>
  <button onclick="switchMode('live')" id="mode-live" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 text-white whitespace-nowrap">⚡ 即時翻譯</button>
  <button onclick="switchMode('scenario')" id="mode-scenario" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">🚀 行前速成</button>
  <button onclick="switchMode('translate')" id="mode-translate" class="px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-700 border border-slate-300 whitespace-nowrap">💬 多語氣</button>
@@ -360,6 +366,20 @@
  </div>
 
  <!-- 模式 C：拍照情境翻譯 ＋ 雲端歸檔 -->
+ <!-- 模式：✨ 金句跟讀 -->
+ <div id="box-quotes" class="hidden bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+ <div class="flex items-start justify-between gap-3">
+ <div>
+ <h3 class="font-bold text-base text-slate-900">✨ 金句跟讀</h3>
+ <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">跟著黃框一個字一個字聽，重點片語下面有中文。按「🎙️ 跟讀」會算進今日 5 句。</p>
+ </div>
+ <button onclick="toggleQuotesPlayAll()" id="btn-quotes-playall" class="shrink-0 h-10 px-3 bg-indigo-600 text-white text-xs font-bold rounded-xl">▶️ 全部播放</button>
+ </div>
+ <div id="quote-themes" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+ <div id="quotes-list" class="space-y-3"></div>
+ <button onclick="loadQuotes(true)" id="btn-quotes-more" class="w-full h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl border border-slate-200">🔄 換一批</button>
+ </div>
+
  <div id="box-photo" class="hidden space-y-4">
  <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
  <label class="block text-xs sm:text-sm font-bold text-slate-700">隨手拍菜單、白板或從相簿選圖（自動壓縮存雲端）：</label>
@@ -639,7 +659,7 @@
  <button onclick="closeMeMenu(); adjustPlanDay();" class="w-full h-12 px-4 flex items-center justify-between text-sm font-bold text-slate-800 hover:bg-slate-50"><span>🗓️ 4 週計畫進度</span><span id="me-plan-day" class="text-xs font-medium text-slate-500">未開始</span></button>
  <button onclick="toggleSpeed()" class="w-full h-12 px-4 flex items-center justify-between text-sm font-bold text-slate-800 hover:bg-slate-50"><span>🔊 朗讀語速</span><span class="speed-label-sync text-xs font-bold text-indigo-700">1.0x</span></button>
  <button onclick="closeMeMenu(); openSettingsModal();" class="w-full h-12 px-4 flex items-center justify-between text-sm font-bold text-slate-800 hover:bg-slate-50"><span>⚙️ API 與雲端設定、系統自檢</span><span class="text-slate-400">›</span></button>
- <button onclick="closeMeMenu(); openVersionModal();" class="w-full h-12 px-4 flex items-center justify-between text-sm font-bold text-slate-800 hover:bg-slate-50"><span>📋 版本紀錄</span><span class="text-xs text-slate-500">v4.2</span></button>
+ <button onclick="closeMeMenu(); openVersionModal();" class="w-full h-12 px-4 flex items-center justify-between text-sm font-bold text-slate-800 hover:bg-slate-50"><span>📋 版本紀錄</span><span class="text-xs text-slate-500">v4.3</span></button>
  </div>
  </div>
  </div>
@@ -718,10 +738,13 @@
  <div class="space-y-2.5 text-xs">
  <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
  <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v4.2.2</span>
+ <span class="font-bold text-indigo-800">v4.3</span>
  <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">目前版本</span>
  </div>
  <ul class="text-slate-700 leading-relaxed list-disc pl-4 space-y-0.5">
+ <li>逐字標示：朗讀時黃框跟著唸到的字跳，新聞字幕、今日跟讀、金句都適用</li>
+ <li>重點片語下方加中文小字註解；新聞片語自動併入「必學單字」可一鍵收錄</li>
+ <li>新增「工具 → ✨ 金句跟讀」：依主題與程度出金句，可全部播放、跟讀計入今日 5 句</li>
  <li>新聞：同一事件不同媒體只留一則、聽過的不再出現；15 分鐘達標後自動連播先停，省 AI 額度；開 app 不再自動抓新聞</li>
  <li>Gemini 忙線（503）或太頻繁（429）時自動重試並改用備用模型；失敗時顯示白話原因和「再試一次」按鈕</li>
  <li>全新「今日」首頁：照 4 週計畫每天自動換主題、句型與要解鎖的主動詞彙</li>
@@ -1103,6 +1126,11 @@
  isPlayingNews: false,
  newsSecondsToday: 0,
  newsTimerDay: '',
+ quotes: [],
+ quoteIdx: 0,
+ quoteTheme: '勵志',
+ quotesPlaying: false,
+ practiceTarget: '',
  newsTimerInterval: null,
  warroomScenario: 'meeting',
  warroomSentenceDeck: [],
@@ -1261,7 +1289,7 @@
  unlocked.push(c);
  }
  });
- const example = document.getElementById('target-sentence')?.innerText || '';
+ const example = state.practiceTarget || '';
  unlocked.forEach(c => {
  logActivity('主動詞彙', c.word, 1);
  const inVocab = state.vocab.some(v => String(v['單字']).toLowerCase() === c.word.toLowerCase());
@@ -1431,11 +1459,12 @@
  if (!next) return generateNextPracticeSentence();
  state.practiceSource = 'plan';
  if (!opts.noSwitch) state.practiceReturnTab = '';
- setPracticeTarget(next.en, next.zh, `Day ${n} 句型`, { ...opts, hideEn: !!day.hideEn });
+ setPracticeTarget(next.en, next.zh, `Day ${n} 句型`, { ...opts, hideEn: !!day.hideEn, chunks: day.keys.map(k => ({ text: k.en, zh: k.zh })) });
  }
 
  function nextPractice() {
- if (state.practiceSource === 'scenario') generateNextPracticeSentence();
+ if (state.practiceSource === 'quotes') practiceQuote((state.quoteIdx + 1) % Math.max(1, state.quotes.length));
+ else if (state.practiceSource === 'scenario') generateNextPracticeSentence();
  else nextPlanSentence();
  }
 
@@ -1460,6 +1489,138 @@
 
  function closeMeMenu() {
  document.getElementById('me-modal').classList.add('hidden');
+ }
+
+ // ===== 金句跟讀 =====
+ // 內建：1929 年以前的公有領域名言
+ const BUILTIN_QUOTES = [
+ { en: 'Well done is better than well said.', zh: '做得好勝過說得好。', who: 'Benjamin Franklin', theme: '職場', chunks: [{ text: 'Well done', zh: '做得好' }, { text: 'well said', zh: '說得好' }] },
+ { en: 'Energy and persistence conquer all things.', zh: '活力與毅力能征服一切。', who: 'Benjamin Franklin', theme: '勵志', chunks: [{ text: 'persistence', zh: '毅力' }, { text: 'conquer', zh: '征服' }] },
+ { en: 'Genius is one percent inspiration and ninety-nine percent perspiration.', zh: '天才是 1% 的靈感加上 99% 的汗水。', who: 'Thomas Edison', theme: '勵志', chunks: [{ text: 'inspiration', zh: '靈感' }, { text: 'perspiration', zh: '汗水' }] },
+ { en: "I have not failed. I've just found ten thousand ways that won't work.", zh: '我沒有失敗，我只是找到一萬種行不通的方法。', who: 'Thomas Edison', theme: '勵志', chunks: [{ text: "ways that won't work", zh: '行不通的方法' }] },
+ { en: 'The journey of a thousand miles begins with one step.', zh: '千里之行，始於足下。', who: '老子', theme: '人生', chunks: [{ text: 'journey', zh: '旅程' }, { text: 'begins with', zh: '從…開始' }] },
+ { en: 'It does not matter how slowly you go as long as you do not stop.', zh: '走得多慢都沒關係，只要你不停下來。', who: '孔子（英譯）', theme: '學習', chunks: [{ text: 'It does not matter', zh: '沒關係' }, { text: 'as long as', zh: '只要' }] },
+ { en: 'Whatever you are, be a good one.', zh: '不論你是什麼，都要做到好。', who: 'Abraham Lincoln', theme: '職場', chunks: [{ text: 'Whatever you are', zh: '不論你是誰' }] },
+ { en: 'Do what you can, with what you have, where you are.', zh: '在你所在之處，用你擁有的，做你能做的。', who: 'Theodore Roosevelt', theme: '勵志', chunks: [{ text: 'with what you have', zh: '用你擁有的' }] },
+ { en: 'Go confidently in the direction of your dreams.', zh: '自信地朝夢想的方向前進。', who: 'Henry David Thoreau', theme: '人生', chunks: [{ text: 'confidently', zh: '自信地' }, { text: 'in the direction of', zh: '朝著…方向' }] },
+ { en: 'Knowing is not enough; we must apply.', zh: '知道還不夠，我們必須實踐。', who: 'Goethe（英譯）', theme: '學習', chunks: [{ text: 'not enough', zh: '不夠' }, { text: 'apply', zh: '實踐' }] },
+ { en: 'We are what we repeatedly do.', zh: '我們反覆做的事，造就了我們。', who: 'Will Durant（詮釋亞里斯多德）', theme: '學習', chunks: [{ text: 'repeatedly', zh: '反覆地' }] },
+ { en: 'Nothing great was ever achieved without enthusiasm.', zh: '沒有熱情，成就不了偉大的事。', who: 'Ralph Waldo Emerson', theme: '職場', chunks: [{ text: 'achieved', zh: '達成' }, { text: 'enthusiasm', zh: '熱情' }] }
+ ];
+ const QUOTE_THEMES = ['勵志', '職場', '人生', '學習', '家庭與友情'];
+
+ function renderQuoteThemes() {
+ const box = document.getElementById('quote-themes');
+ if (!box) return;
+ box.innerHTML = QUOTE_THEMES.map(t => `<button onclick="state.quoteTheme='${t}'; renderQuoteThemes(); loadQuotes(true);" class="shrink-0 h-9 px-3 rounded-full text-xs font-bold ${state.quoteTheme === t ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}">${t}</button>`).join('');
+ }
+
+ async function loadQuotes(fresh = true) {
+ renderQuoteThemes();
+ stopQuotes();
+ const list = document.getElementById('quotes-list');
+ const theme = state.quoteTheme;
+ if (state.apiKey && fresh) {
+ list.innerHTML = '<div class="text-xs text-indigo-600 font-bold py-6 text-center">✨ AI 正在依你的程度挑金句...</div>';
+ const cefr = state.userProfile?.cefr || 'B1';
+ const seen = state.quotes.map(q => q.en).slice(0, 12).join(' | ');
+ const prompt = `請給我 6 句適合 CEFR ${cefr} 程度英文學習者「開口跟讀」的「${theme}」主題金句。
+來源只能是：1929 年以前的公有領域名人名言（who 填人物名），或你自己原創的句子（who 填「原創金句」）。不要用電影台詞、歌詞或近代作品。
+每句 6～20 個英文字，口語、好唸。不要和這些重複：${seen || '無'}。
+每句附 chunks：挑 1～3 個值得學的片語或單字，text 必須和英文句子裡的字串一模一樣，zh 用 2～5 字中文。
+只回傳 JSON：{"quotes":[{"en":"英文","zh":"繁體中文翻譯","who":"人物或原創金句","chunks":[{"text":"片語","zh":"中文"}]}]}`;
+ try {
+ const data = await callGemini(prompt);
+ if (data?.quotes?.length) {
+ state.quotes = data.quotes.filter(q => q.en);
+ renderQuotes();
+ return;
+ }
+ } catch (err) {
+ console.warn(err);
+ list.innerHTML = `<div class="text-xs text-rose-600 font-bold py-3 text-center">${escHtml(err.message)}<br/>先用內建金句練習。</div>`;
+ await sleep(1200);
+ }
+ }
+ const pool = BUILTIN_QUOTES.filter(q => q.theme === theme);
+ const rest = BUILTIN_QUOTES.filter(q => q.theme !== theme);
+ state.quotes = [...shuffleArray(pool), ...shuffleArray(rest)].slice(0, 6);
+ renderQuotes();
+ }
+
+ function renderQuotes() {
+ const list = document.getElementById('quotes-list');
+ list.innerHTML = state.quotes.map((q, i) => `
+ <div id="quote-card-${i}" class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 transition">
+ <div id="quote-en-${i}" class="text-lg font-bold text-slate-900 leading-loose">${renderKaraoke(q.en, q.chunks)}</div>
+ <div class="text-sm text-amber-700">${escHtml(q.zh || '')}</div>
+ <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+ <span class="text-xs text-slate-500">— ${escHtml(q.who || '')}</span>
+ <div class="flex gap-1.5">
+ <button onclick="playQuote(${i})" class="h-10 px-3 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded-lg">🔊 聽</button>
+ <button onclick="saveQuoteChunks(${i}, this)" class="h-10 px-3 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded-lg">＋片語</button>
+ <button onclick="practiceQuote(${i})" class="h-10 px-3 bg-indigo-600 text-white text-xs font-bold rounded-lg">🎙️ 跟讀</button>
+ </div>
+ </div>
+ </div>`).join('');
+ }
+
+ function highlightQuoteCard(i) {
+ state.quotes.forEach((_, k) => document.getElementById('quote-card-' + k)?.classList.toggle('subtitle-active', k === i));
+ }
+
+ function playQuote(i, onDone = null) {
+ const q = state.quotes[i];
+ if (!q) return;
+ highlightQuoteCard(i);
+ document.getElementById('quote-card-' + i)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+ speakKaraoke(q.en, document.getElementById('quote-en-' + i), () => {
+ if (q.zh && state.quotesPlaying) speakText(q.zh, () => onDone && onDone(), 'zh-TW');
+ else if (onDone) onDone();
+ });
+ }
+
+ function toggleQuotesPlayAll() {
+ if (state.quotesPlaying) return stopQuotes();
+ state.quotesPlaying = true;
+ document.getElementById('btn-quotes-playall').innerText = '⏸️ 停止';
+ const step = i => {
+ if (!state.quotesPlaying || i >= state.quotes.length) return stopQuotes();
+ playQuote(i, () => setTimeout(() => step(i + 1), 700));
+ };
+ step(0);
+ }
+
+ function stopQuotes() {
+ if (!state.quotesPlaying) return;
+ state.quotesPlaying = false;
+ window.speechSynthesis.cancel();
+ clearKaraoke();
+ const btn = document.getElementById('btn-quotes-playall');
+ if (btn) btn.innerText = '▶️ 全部播放';
+ }
+
+ function practiceQuote(i) {
+ const q = state.quotes[i];
+ if (!q) return;
+ stopQuotes();
+ state.quoteIdx = i;
+ state.practiceSource = 'quotes';
+ setPracticeTarget(q.en, q.zh || '', '✨ 金句', { chunks: q.chunks || [] });
+ }
+
+ async function saveQuoteChunks(i, btn) {
+ const q = state.quotes[i];
+ if (!q) return;
+ const cloudQueue = [];
+ let added = 0;
+ for (const c of (q.chunks || [])) {
+ if (await saveVocabWord(c.text, c.zh || '', q.en, '金句', { silent: true, deferRender: true, cloudQueue })) added++;
+ }
+ if (cloudQueue.length) runPool(cloudQueue.map(pl => () => callCloud(pl)), 2);
+ renderVocabList();
+ updateDashboard();
+ if (btn) btn.innerText = added ? `✓ 收錄 ${added}` : '✓ 已在詞彙庫';
  }
 
  function toggleLiveDirection() {
@@ -2675,6 +2836,7 @@
  });
  if (state.currentTab !== tab) window.scrollTo({ top: 0 });
  state.currentTab = tab;
+ if (tab !== 'warroom') stopQuotes();
  if (tab === 'today') renderTodayPanel();
  if (tab === 'news' && !state.newsLoaded) loadNewsList(false);
  if (tab === 'level' && !state.placement.active) renderPlacementIntro();
@@ -2685,7 +2847,9 @@
  }
 
  function switchMode(mode) {
- ['live', 'scenario', 'translate', 'photo'].forEach(m => {
+ if (mode !== 'quotes') stopQuotes();
+ if (mode === 'quotes' && !state.quotes.length) loadQuotes(false);
+ ['quotes', 'live', 'scenario', 'translate', 'photo'].forEach(m => {
  document.getElementById('box-' + m).classList.toggle('hidden', m !== mode);
  const btn = document.getElementById('mode-' + m);
  btn.className = m === mode
@@ -2753,20 +2917,132 @@
  }
  }
 
- function speakText(text, onEndCallback = null, lang = 'en-US') {
+ function speakText(text, onEndCallback = null, lang = 'en-US', hooks = {}) {
  if (!('speechSynthesis' in window)) return;
  window.speechSynthesis.cancel();
+ clearKaraoke();
+ karaokeRun++;
  const u = new SpeechSynthesisUtterance(text);
  u.lang = lang;
  u.rate = lang.startsWith('zh') ? Math.min(1.15, state.speechRate + 0.1) : state.speechRate;
  if (onEndCallback) u.onend = onEndCallback;
+ if (hooks.onstart) u.onstart = hooks.onstart;
+ if (hooks.onboundary) u.onboundary = hooks.onboundary;
  window.speechSynthesis.speak(u);
+ }
+
+ // ===== 逐字標示（卡拉 OK）＋片語中文註解 =====
+ // chunks：[{text:'give in', zh:'屈服'}]，text 要是句子裡原本就有的字串
+ function renderKaraoke(text, chunks = []) {
+ const src = String(text || '');
+ const lower = src.toLowerCase();
+ const isWordChar = ch => /[a-z0-9'’]/i.test(ch || '');
+ const ranges = [];
+ (chunks || []).forEach(c => {
+ const t = String(c?.text || '').trim();
+ if (!t) return;
+ let from = 0, idx;
+ while ((idx = lower.indexOf(t.toLowerCase(), from)) !== -1) {
+ const end = idx + t.length;
+ const okEdge = !isWordChar(src[idx - 1]) && !isWordChar(src[end]);
+ const overlap = ranges.some(r => idx < r.end && end > r.start);
+ if (okEdge && !overlap) { ranges.push({ start: idx, end, zh: c.zh || '' }); break; }
+ from = idx + 1;
+ }
+ });
+ const tokens = [];
+ const re = /\S+/g;
+ let m;
+ while ((m = re.exec(src))) tokens.push({ s: m.index, e: m.index + m[0].length, t: m[0] });
+ const word = tk => `<span class="kw" data-s="${tk.s}" data-e="${tk.e}">${escHtml(tk.t)}</span>`;
+ let html = '';
+ let i = 0;
+ while (i < tokens.length) {
+ const r = ranges.find(rg => tokens[i].s >= rg.start && tokens[i].s < rg.end);
+ if (r) {
+ const group = [];
+ while (i < tokens.length && tokens[i].s < r.end) group.push(tokens[i++]);
+ html += `<span class="kchunk"><span>${group.map(word).join(' ')}</span><span class="kgloss">${escHtml(r.zh)}</span></span> `;
+ } else {
+ html += word(tokens[i++]) + ' ';
+ }
+ }
+ return html.trim();
+ }
+
+ let karaokeTimer = null;
+ let karaokeRun = 0;
+
+ function clearKaraoke() {
+ if (karaokeTimer) clearInterval(karaokeTimer);
+ karaokeTimer = null;
+ document.querySelectorAll('.kw-on').forEach(el => el.classList.remove('kw-on'));
+ }
+
+ // 一邊朗讀一邊標出唸到的字：優先用瀏覽器回報的字位置，沒有就依字長估算
+ function speakKaraoke(text, container, onEnd = null, lang = 'en-US') {
+ if (!container) return speakText(text, onEnd, lang);
+ const spans = [...container.querySelectorAll('.kw')];
+ let gotBoundary = false;
+ let run;
+ const mark = ci => {
+ let cur = null;
+ for (const sp of spans) {
+ if (+sp.dataset.s <= ci) cur = sp;
+ else break;
+ }
+ spans.forEach(sp => sp.classList.toggle('kw-on', sp === cur));
+ };
+ speakText(text, () => {
+ if (run === karaokeRun) clearKaraoke();
+ if (onEnd) onEnd();
+ }, lang, {
+ onstart: () => {
+ if (run !== karaokeRun) return;
+ const t0 = Date.now();
+ const weights = spans.map(sp => (+sp.dataset.e - +sp.dataset.s) + 3);
+ const total = weights.reduce((a, b) => a + b, 0) || 1;
+ const msPerUnit = 58 / (state.speechRate || 1);
+ const cum = [];
+ weights.reduce((acc, w, k) => (cum[k] = acc, acc + w), 0);
+ mark(0);
+ karaokeTimer = setInterval(() => {
+ if (gotBoundary || run !== karaokeRun) { clearInterval(karaokeTimer); return; }
+ const units = (Date.now() - t0) / msPerUnit;
+ let k = 0;
+ while (k + 1 < cum.length && cum[k + 1] <= units) k++;
+ if (units <= total && spans[k]) mark(+spans[k].dataset.s);
+ }, 80);
+ },
+ onboundary: e => {
+ if (run !== karaokeRun) return;
+ if (e.name && e.name !== 'word') return;
+ gotBoundary = true;
+ mark(e.charIndex);
+ }
+ });
+ run = karaokeRun;
+ }
+
+ // 新聞稿裡每句的片語也併入「必學單字」，方便一鍵收錄
+ function mergeChunkVocab(data) {
+ const list = [...(data.vocab || [])];
+ const seen = new Set(list.map(v => String(v.word).toLowerCase()));
+ (data.sentences || []).forEach(snt => (snt.chunks || []).forEach(c => {
+ const w = String(c.text || '').trim();
+ if (w && !seen.has(w.toLowerCase())) {
+ seen.add(w.toLowerCase());
+ list.push({ word: w, zh: c.zh || '', example: snt.en });
+ }
+ }));
+ return list.slice(0, 12);
  }
 
  function setPracticeTarget(sentence, zh = '', tag = '', opts = {}) {
  const prevTab = state.currentTab;
  const targetEl = document.getElementById('target-sentence');
- targetEl.innerText = sentence;
+ state.practiceTarget = sentence;
+ targetEl.innerHTML = renderKaraoke(sentence, opts.chunks || []);
  targetEl.classList.toggle('blur-sm', !!opts.hideEn);
  targetEl.classList.toggle('select-none', !!opts.hideEn);
  document.getElementById('target-reveal').classList.toggle('hidden', !opts.hideEn);
@@ -2788,7 +3064,7 @@
  back.classList.toggle('hidden', !state.practiceReturnTab);
  back.innerText = `← 回${TAB_NAMES[state.practiceReturnTab] || ''}`;
  }
- if (!opts.silent && !opts.hideEn) speakText(sentence);
+ if (!opts.silent && !opts.hideEn) speakKaraoke(sentence, targetEl);
  }
 
  function toggleSpeechRecognition(mode = 'practice') {
@@ -2822,7 +3098,7 @@
  rec.onresult = (e) => {
  const transcript = e.results[0][0].transcript;
  if (mode === 'practice') {
- const target = document.getElementById('target-sentence').innerText;
+ const target = state.practiceTarget || document.getElementById('target-sentence').innerText;
  const { pct, said } = scoreSpeech(target, transcript);
  const box = document.getElementById('stt-result-box');
  box.classList.remove('hidden');
@@ -3007,8 +3283,9 @@
 1. 先用繁體中文寫一段 2 句的「新聞背景導讀（context）」，用白話說清楚這則新聞在講什麼、為什麼重要。
 2. 再撰寫 5 句符合 ${cefr} 難度的英文新聞播報短句，每句必須附上道地完整的繁體中文翻譯（zh 欄位嚴禁直接複製英文標題）。
 3. 挑出 4 個適合 ${cefr} 程度學習的核心單字或片語。
+4. 每句另附 chunks：挑 1～2 個值得學的片語或單字，text 必須和該句英文裡的字串一模一樣（大小寫、拼法都相同），zh 用 2～4 字中文。
 請只回傳 JSON：
-{"context":"繁體中文背景導讀","sentences":[{"en":"英文句子","zh":"繁體中文翻譯"}],"vocab":[{"word":"單字","zh":"中文解釋","example":"簡短英文例句"}]}`;
+{"context":"繁體中文背景導讀","sentences":[{"en":"英文句子","zh":"繁體中文翻譯","chunks":[{"text":"句中原樣出現的片語","zh":"2～4 字中文"}]}],"vocab":[{"word":"單字","zh":"中文解釋","example":"簡短英文例句"}]}`;
  scriptData = await callGemini(prompt);
  } catch (err) {
  console.warn(err);
@@ -3047,7 +3324,7 @@
  state.activeSentences = scriptData.sentences;
  state.currentSentenceIdx = 0;
  renderNewsSubtitles();
- renderNewsVocab(scriptData.vocab || []);
+ renderNewsVocab(mergeChunkVocab(scriptData));
 
  markNewsAsSeen(item);
  playNewsFrom(0);
@@ -3095,8 +3372,9 @@
 1. context：用繁體中文寫 2～3 句白話導讀，講清楚這則新聞的完整背景與核心重點。
 2. sentences：撰寫 10 到 14 句結構完整的英文深度報導（依序涵蓋：事件背景、具體細節與關鍵數據、各方觀點或回應、對產業/市場的影響、後續觀察重點），每句必須附上精準的繁體中文翻譯（zh 欄位嚴禁直接複製英文）。
 3. vocab：挑出 6 個適合 ${cefr} 程度的核心單字或片語。
+4. 每句另附 chunks：挑 1～2 個值得學的片語或單字，text 必須和該句英文裡的字串一模一樣，zh 用 2～4 字中文。
 請只回傳純 JSON（不要其他多餘說明文字）：
-{"context":"繁體中文導讀","sentences":[{"en":"英文句子","zh":"繁體中文翻譯"}],"vocab":[{"word":"單字","zh":"中文解釋","example":"簡短英文例句"}]}`;
+{"context":"繁體中文導讀","sentences":[{"en":"英文句子","zh":"繁體中文翻譯","chunks":[{"text":"句中原樣出現的片語","zh":"2～4 字中文"}]}],"vocab":[{"word":"單字","zh":"中文解釋","example":"簡短英文例句"}]}`;
 
  let scriptData = null;
  try {
@@ -3133,7 +3411,7 @@
  state.activeSentences = scriptData.sentences;
  state.currentSentenceIdx = 0;
  renderNewsSubtitles();
- renderNewsVocab(scriptData.vocab || []);
+ renderNewsVocab(mergeChunkVocab(scriptData));
 
  markNewsAsSeen(item);
  playNewsFrom(0);
@@ -3142,9 +3420,9 @@
  function renderNewsSubtitles() {
  const subBox = document.getElementById('news-subtitles');
  subBox.innerHTML = state.activeSentences.map((s, i) => `
- <div id="sub-line-${i}" onclick="playSingleSentence(${i})" class="p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
- <div class="text-sm font-bold text-slate-900 leading-relaxed">${escHtml(s.en)}</div>
- <div class="text-xs text-slate-500 mt-1">${escHtml(s.zh)}</div>
+ <div id="sub-line-${i}" onclick="playSingleSentence(${i})" class="p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
+ <div id="sub-en-${i}" class="text-base sm:text-lg font-bold text-slate-900 leading-loose">${renderKaraoke(s.en, s.chunks)}</div>
+ <div class="text-sm text-amber-700 mt-1">${escHtml(s.zh)}</div>
  </div>`).join('');
  }
 
@@ -3196,7 +3474,7 @@
  if (state.isPlayingNews) playNewsFrom(idx + 1);
  }, 'zh-TW');
  } else {
- speakText(current.en, () => {
+ speakKaraoke(current.en, document.getElementById('sub-en-' + idx), () => {
  if (!state.isPlayingNews) return;
  if (state.newsLangMode === 'both' && current.zh) {
  speakText(current.zh, () => {
@@ -3219,7 +3497,7 @@
  if (state.newsLangMode === 'zh' && current.zh) {
  speakText(current.zh, () => stopNewsTimer(), 'zh-TW');
  } else {
- speakText(current.en, () => {
+ speakKaraoke(current.en, document.getElementById('sub-en-' + idx), () => {
  if (state.newsLangMode === 'both' && current.zh) {
  speakText(current.zh, () => stopNewsTimer(), 'zh-TW');
  } else {
@@ -3242,6 +3520,7 @@
  function stopPlayNews() {
  state.isPlayingNews = false;
  window.speechSynthesis.cancel();
+ clearKaraoke();
  stopNewsTimer();
  const btn = document.getElementById('btn-news-play');
  if (btn) btn.innerText = '▶️ 播放摘要';
