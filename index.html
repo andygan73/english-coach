@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
  <meta name="apple-mobile-web-app-capable" content="yes" />
  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
- <title>AI 英文口說教練 v4.3｜家庭分級全能作戰室</title>
+ <title>AI 英文口說教練 v4.3.1｜家庭分級全能作戰室</title>
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
  <style>
@@ -50,7 +50,7 @@
  <div class="min-w-0">
  <div class="flex items-center gap-1.5">
  <h1 class="font-black text-base sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
- <button onclick="openVersionModal()" title="版本更新紀錄" class="text-[10px] font-bold px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full shrink-0">v4.3</button>
+ <button onclick="openVersionModal()" title="版本更新紀錄" class="text-[10px] font-bold px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full shrink-0">v4.3.1</button>
  </div>
  <div class="flex items-center gap-1.5 text-[11px] truncate">
  <span id="api-status-badge" class="text-amber-600 font-medium truncate">● 體驗模式</span>
@@ -170,9 +170,8 @@
  </div>
 
  <!-- 捷徑 -->
- <div class="md:col-start-1 md:col-span-5 md:row-start-3 grid grid-cols-5 gap-2">
+ <div class="md:col-start-1 md:col-span-5 md:row-start-3 grid grid-cols-4 gap-2">
  <button onclick="switchTab('warroom'); switchMode('quotes');" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">✨</span>金句</button>
- <button onclick="switchTab('news')" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">📰</span>新聞</button>
  <button onclick="switchTab('vocab'); switchVocabSub('quiz');" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">📝</span>抽考</button>
  <button onclick="switchTab('warroom'); switchMode('live');" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">⚡</span>翻譯</button>
  <button onclick="switchTab('warroom'); switchMode('photo');" class="h-16 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-700"><span class="text-lg leading-none">📷</span>隨手拍</button>
