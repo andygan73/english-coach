@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
  <meta name="apple-mobile-web-app-capable" content="yes" />
  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
- <title>AI 英文口說教練 v4.2｜家庭分級全能作戰室</title>
+ <title>AI 英文口說教練 v4.2.2｜家庭分級全能作戰室</title>
  <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
  <style>
@@ -46,7 +46,7 @@
  <div class="min-w-0">
  <div class="flex items-center gap-1.5">
  <h1 class="font-black text-base sm:text-lg text-slate-900 truncate">AI 英文口說教練</h1>
- <button onclick="openVersionModal()" title="版本更新紀錄" class="text-[10px] font-bold px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full shrink-0">v4.2</button>
+ <button onclick="openVersionModal()" title="版本更新紀錄" class="text-[10px] font-bold px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full shrink-0">v4.2.2</button>
  </div>
  <div class="flex items-center gap-1.5 text-[11px] truncate">
  <span id="api-status-badge" class="text-amber-600 font-medium truncate">● 體驗模式</span>
@@ -718,10 +718,12 @@
  <div class="space-y-2.5 text-xs">
  <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 space-y-1">
  <div class="flex items-center justify-between">
- <span class="font-bold text-indigo-800">v4.2</span>
+ <span class="font-bold text-indigo-800">v4.2.2</span>
  <span class="text-[10px] px-2 py-0.5 bg-indigo-600 text-white rounded-full font-bold">目前版本</span>
  </div>
  <ul class="text-slate-700 leading-relaxed list-disc pl-4 space-y-0.5">
+ <li>新聞：同一事件不同媒體只留一則、聽過的不再出現；15 分鐘達標後自動連播先停，省 AI 額度；開 app 不再自動抓新聞</li>
+ <li>Gemini 忙線（503）或太頻繁（429）時自動重試並改用備用模型；失敗時顯示白話原因和「再試一次」按鈕</li>
  <li>全新「今日」首頁：照 4 週計畫每天自動換主題、句型與要解鎖的主動詞彙</li>
  <li>大麥克風跟讀置中，句子／主動詞／新聞三條進度一眼看到</li>
  <li>週進度與連續達標天數；計畫起始日同步雲端，換裝置接得上</li>
@@ -1511,7 +1513,7 @@
  const text = document.getElementById('live-input').value.trim();
  if (!text) return alert('請先輸入或說出想翻譯的內容！');
  if (!state.apiKey) {
- return alert('請先點右上角「⚙️ 設定」輸入 Gemini API Key，才能啟用即時翻譯！');
+ return alert('請先點右上角頭像 →「⚙️ API 與雲端設定」輸入 Gemini API Key，才能啟用即時翻譯！');
  }
  if (isAuto && text === liveState.lastSourceText) return;
  liveState.lastSourceText = text;
@@ -1936,7 +1938,7 @@
 
  async function generateMoreUpgraderWithAI() {
  if (!state.apiKey) {
- return alert('請先點右上角「⚙️ 設定」輸入 Gemini API Key，即可用 AI 再出 3 組詞彙升級！');
+ return alert('請先點右上角頭像 →「⚙️ API 與雲端設定」輸入 Gemini API Key，即可用 AI 再出 3 組詞彙升級！');
  }
  const btn = document.getElementById('btn-ai-more-upgrader');
  const cefr = state.userProfile?.cefr || 'B1';
@@ -2025,7 +2027,7 @@
 
  async function generateMoreIdiomsWithAI() {
  if (!state.apiKey) {
- return alert('請先點右上角「⚙️ 設定」輸入 Gemini API Key，即可用 AI 再出新俚語！');
+ return alert('請先點右上角頭像 →「⚙️ API 與雲端設定」輸入 Gemini API Key，即可用 AI 再出新俚語！');
  }
  const btn = document.getElementById('btn-ai-more-idioms');
  const cefr = state.userProfile?.cefr || 'B1';
@@ -2376,33 +2378,75 @@
  }
  }
 
+ // Gemini 偶爾會回 503（模型忙線）或 429（太頻繁）：自動重試，再換備用模型
+ const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+ const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+ function friendlyGeminiError(status, bodyText) {
+ if (status === 503 || status === 500) return 'Gemini 伺服器目前太忙（暫時性），已自動重試仍失敗，請稍後再試一次。';
+ if (status === 429) return '短時間內呼叫太多次或已達今日免費額度，請稍等一下再試。';
+ if (status === 400 && /API key|API_KEY/i.test(bodyText)) return 'API Key 無效，請到右上角頭像 →「⚙️ API 與雲端設定」重新貼上。';
+ if (status === 401 || status === 403) return 'API Key 沒有權限或已失效，請到右上角頭像 →「⚙️ API 與雲端設定」檢查。';
+ if (status === 404) return '找不到這個模型，請到「⚙️ API 與雲端設定」換一個模型。';
+ if (status === 0) return '網路連線失敗，請確認手機網路後再試。';
+ return `AI 呼叫失敗（HTTP ${status}）`;
+ }
+
+ async function geminiFetch(body) {
+ const models = [state.model, ...GEMINI_MODELS.filter(m => m !== state.model)];
+ let lastStatus = 0, lastText = '';
+ for (const model of models) {
+ for (let attempt = 0; attempt < 2; attempt++) {
+ let res;
+ try {
+ res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
+ body: JSON.stringify(body)
+ });
+ } catch (e) {
+ lastStatus = 0; lastText = String(e);
+ await sleep(800);
+ continue;
+ }
+ if (res.ok) {
+ if (model !== state.model) console.info(`Gemini ${state.model} 忙線，已改用 ${model}`);
+ return res.json();
+ }
+ lastStatus = res.status;
+ lastText = await res.text();
+ const retryable = [429, 500, 503].includes(res.status);
+ if (!retryable) {
+ // 404 換下一個模型；其他（金鑰錯誤等）直接停止
+ if (res.status === 404) break;
+ const err = new Error(friendlyGeminiError(lastStatus, lastText));
+ err.status = lastStatus;
+ throw err;
+ }
+ await sleep(attempt === 0 ? 1200 : 2500);
+ }
+ }
+ const err = new Error(friendlyGeminiError(lastStatus, lastText));
+ err.status = lastStatus;
+ throw err;
+ }
+
  async function callGemini(promptText, imageBase64 = null, mimeType = 'image/jpeg') {
  if (!state.apiKey) return null;
- const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
  const parts = [{ text: promptText }];
  if (imageBase64) {
  parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
  }
- const res = await fetch(url, {
- method: 'POST',
- headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
- body: JSON.stringify({
+ const data = await geminiFetch({
  contents: [{ parts }],
  generationConfig: { responseMimeType: 'application/json' }
- })
  });
- if (!res.ok) {
- const t = await res.text();
- throw new Error(`HTTP ${res.status}: ${t}`);
- }
- const data = await res.json();
  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
  return JSON.parse(raw);
  }
 
  async function callGeminiWithSearch(promptText) {
  if (!state.apiKey) return null;
- const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
  const extractJson = (rawText) => {
  const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
  const start = cleaned.indexOf('{');
@@ -2414,16 +2458,11 @@
  };
 
  try {
- const res = await fetch(url, {
- method: 'POST',
- headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
- body: JSON.stringify({
+ const data = await geminiFetch({
  contents: [{ parts: [{ text: promptText }] }],
  tools: [{ google_search: {} }]
- })
  });
- if (res.ok) {
- const data = await res.json();
+ {
  const parts = data.candidates?.[0]?.content?.parts || [];
  const raw = parts.map(p => p.text || '').join('\n');
  const parsed = extractJson(raw);
@@ -2432,6 +2471,8 @@
  }
  }
  } catch (err) {
+ // 已經重試過、模型仍忙線：不要再多等一輪，直接回報
+ if ([429, 500, 503, 0].includes(err.status) || /API Key/.test(err.message)) throw err;
  console.warn('Search-grounded Gemini fallback:', err);
  }
 
@@ -2635,6 +2676,7 @@
  if (state.currentTab !== tab) window.scrollTo({ top: 0 });
  state.currentTab = tab;
  if (tab === 'today') renderTodayPanel();
+ if (tab === 'news' && !state.newsLoaded) loadNewsList(false);
  if (tab === 'level' && !state.placement.active) renderPlacementIntro();
  if (tab === 'analytics') {
  renderActivityLogs();
@@ -2863,22 +2905,56 @@
  }
  }
 
+ // 同一則新聞常被不同媒體重複報導（標題不同、ID 不同）：用「去掉媒體名的標題」判斷是否重複
+ function newsTitleKey(title) {
+ return String(title || '').replace(/\s+[-–|]\s+[^-–|]+$/, '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim();
+ }
+
+ function isNewsSeen(item) {
+ return state.newsHistory.some(h => String(h['新聞ID']) === String(item.newsId) || newsTitleKey(h['標題']) === newsTitleKey(item.title));
+ }
+
  async function loadNewsList(force = false) {
+ if (state.newsLoading) return;
+ state.newsLoading = true;
+ state.newsLoaded = true;
  const box = document.getElementById('news-list-container');
  box.innerHTML = '<div class="text-xs text-indigo-600 font-bold py-6 text-center">⏳ 正在從雲端抓取最新未讀新聞...</div>';
  const topics = document.getElementById('news-topic-filter').value;
- const seenLocal = new Set(state.newsHistory.map(h => String(h['新聞ID'])));
 
  let items = [];
+ let cloudFailed = false;
  if (state.gasUrl) {
  const res = await callCloud({ action: 'getNews', userId: state.currentUser, topics });
- if (res?.ok && res.items?.length) items = res.items;
+ if (res?.ok) items = res.items || [];
+ else cloudFailed = true;
  }
- if (!items.length) {
- items = SAMPLE_NEWS.filter(n => !seenLocal.has(n.newsId));
- if (!items.length) items = SAMPLE_NEWS;
+ state.newsLoading = false;
+
+ if (cloudFailed) {
+ state.newsQueue = [];
+ box.innerHTML = `<div class="py-6 text-center space-y-3">
+ <div class="text-xs text-rose-700 font-bold">雲端抓新聞失敗，可能是網路或 Google 後端暫時沒回應</div>
+ <button onclick="loadNewsList(true)" class="h-11 px-4 bg-indigo-600 text-white text-sm font-bold rounded-xl">🔄 再抓一次</button>
+ </div>`;
+ document.getElementById('news-queue-count').innerText = '0 則';
+ return;
  }
- state.newsQueue = items;
+
+ if (!state.gasUrl) {
+ // 本機模式才用內建範例，並清楚標示
+ items = SAMPLE_NEWS.map(n => ({ ...n, category: n.category + '・範例' }));
+ }
+
+ // 過濾：已聽過的、同一批裡重複的報導
+ const seenKeys = new Set();
+ state.newsQueue = items.filter(n => {
+ const key = newsTitleKey(n.title);
+ if (!key || seenKeys.has(key)) return false;
+ seenKeys.add(key);
+ return state.gasUrl ? !isNewsSeen(n) : true;
+ });
+ state.activeNewsIndex = -1;
  renderNewsQueue();
  }
 
@@ -2886,14 +2962,14 @@
  const box = document.getElementById('news-list-container');
  document.getElementById('news-queue-count').innerText = state.newsQueue.length + ' 則';
  if (!state.newsQueue.length) {
- box.innerHTML = '<div class="text-xs text-slate-400 py-6 text-center">目前佇列的新聞都播完囉！點擊上方按鈕抓取下一批。</div>';
+ box.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center leading-relaxed">目前沒有沒聽過的新聞了。<br/>新聞來源大約每小時更新，晚點再按上方「抓最新未讀新聞」。</div>';
  return;
  }
  box.innerHTML = state.newsQueue.map((n, idx) => `
  <button onclick="selectNews(${idx})" class="w-full text-left p-3 rounded-xl border transition ${idx === state.activeNewsIndex ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 hover:bg-slate-100 border-slate-200'}">
  <div class="flex items-center justify-between gap-2 mb-1">
  <span class="text-[10px] font-bold px-2 py-0.5 bg-white border border-slate-200 text-indigo-700 rounded">${escHtml(n.category)}</span>
- <span class="text-[10px] text-slate-400">${idx === state.activeNewsIndex ? '播放中' : '未讀'}</span>
+ <span class="text-[10px] ${idx === state.activeNewsIndex ? 'text-indigo-600 font-bold' : 'text-slate-400'}">${idx === state.activeNewsIndex ? '播放中' : (isNewsSeen(n) ? '已聽' : '未讀')}</span>
  </div>
  <div class="text-xs font-bold text-slate-800 leading-snug">${escHtml(n.title)}</div>
  </button>`).join('');
@@ -2936,13 +3012,20 @@
  scriptData = await callGemini(prompt);
  } catch (err) {
  console.warn(err);
- subBox.innerHTML = `<div class="text-xs text-rose-600 font-bold py-6 text-center">❌ AI 翻譯與播報稿生成失敗：${err.message}<br/>請確認「⚙️ 設定」中的 API Key 與模型設定。</div>`;
+ subBox.innerHTML = `<div class="py-6 text-center space-y-3">
+ <div class="text-sm text-rose-700 font-bold">😵 這則新聞的播報稿沒產生出來</div>
+ <div class="text-xs text-slate-600 leading-relaxed">${escHtml(err.message)}</div>
+ <div class="flex justify-center gap-2">
+ <button onclick="selectNews(${idx})" class="h-11 px-4 bg-indigo-600 text-white text-sm font-bold rounded-xl">🔄 再試一次</button>
+ <button onclick="selectNews(${idx + 1})" class="h-11 px-4 bg-white border border-slate-300 text-slate-700 text-sm font-bold rounded-xl">換下一則</button>
+ </div>
+ </div>`;
  return;
  }
  }
  if (!scriptData || !scriptData.sentences?.length) {
  scriptData = {
- context: '目前為體驗模式（尚未設定 Gemini API Key），系統僅能提供通用練習句。請點右上角「⚙️ 設定」填入 Gemini API Key，即可依你的程度自動改寫新聞並生成專屬播報稿。',
+ context: '目前為體驗模式（尚未設定 Gemini API Key），系統僅能提供通用練習句。請點右上角頭像 →「⚙️ API 與雲端設定」填入 Gemini API Key，即可依你的程度自動改寫新聞並生成專屬播報稿。',
  sentences: [
  { en: 'Industry analysts say this development highlights strong momentum across the technology and financial sectors.', zh: '產業分析師指出，這項發展凸顯出科技與金融領域的強勁動能。' },
  { en: 'Companies are closely monitoring supply chain stability and market demand for the upcoming quarter.', zh: '各大企業正密切關注下一季的供應鏈穩定度與市場需求。' },
@@ -2971,7 +3054,7 @@
  }
 
  async function readFullNewsWithAI() {
- if (!state.apiKey) return alert('請先點右上角「⚙️ 設定」輸入 Gemini API Key，才能啟用 AI 朗讀全文功能！');
+ if (!state.apiKey) return alert('請先點右上角頭像 →「⚙️ API 與雲端設定」輸入 Gemini API Key，才能啟用 AI 朗讀全文功能！');
  if (state.activeNewsIndex < 0) {
  if (state.newsQueue.length > 0) {
  state.activeNewsIndex = 0;
@@ -3020,7 +3103,14 @@
  scriptData = await callGeminiWithSearch(fullPrompt);
  } catch (err) {
  modeBadge.classList.add('hidden');
- subBox.innerHTML = `<div class="text-xs text-rose-600 font-bold py-6 text-center">❌ 全文生成失敗：${err.message}</div>`;
+ subBox.innerHTML = `<div class="py-6 text-center space-y-3">
+ <div class="text-sm text-rose-700 font-bold">😵 全文播報稿沒產生出來</div>
+ <div class="text-xs text-slate-600 leading-relaxed">${escHtml(err.message)}</div>
+ <div class="flex justify-center gap-2">
+ <button onclick="readFullNewsWithAI()" class="h-11 px-4 bg-violet-600 text-white text-sm font-bold rounded-xl">🔄 再試一次</button>
+ <button onclick="selectNews(state.activeNewsIndex)" class="h-11 px-4 bg-white border border-slate-300 text-slate-700 text-sm font-bold rounded-xl">改播摘要</button>
+ </div>
+ </div>`;
  return;
  }
 
@@ -3082,6 +3172,14 @@
  stopPlayNews();
  const item = state.newsQueue[state.activeNewsIndex];
  if (item) logActivity('新聞', '聽完：' + item.title.slice(0, 45), estimateNewsMinutes(state.activeSentences));
+ const goalReached = state.newsSecondsToday >= 15 * 60;
+ if (goalReached && state.newsGoalDay !== getTodayStr()) {
+ // 達標當下停一次：避免自動連播一直呼叫 AI 把額度用完
+ state.newsGoalDay = getTodayStr();
+ const sub = document.getElementById('news-subtitles');
+ sub.insertAdjacentHTML('beforeend', `<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm font-bold text-emerald-700 flex flex-wrap items-center justify-between gap-2">✅ 今天 15 分鐘新聞達標！自動連播先停。<button onclick="nextNewsArticle()" class="h-10 px-3 bg-white border border-emerald-300 rounded-lg text-xs">還想聽，下一則 →</button></div>`);
+ return;
+ }
  if (state.autoNextNews && state.activeNewsIndex + 1 < state.newsQueue.length) {
  setTimeout(() => nextNewsArticle(), 1200);
  }
@@ -4499,6 +4597,9 @@
  state.planDeckDay = 0;
  state.practiceSource = '';
  state.practiceReturnTab = '';
+ state.newsLoaded = false;
+ state.newsQueue = [];
+ state.activeNewsIndex = -1;
  if (getPlanStart()) nextPlanSentence({ noSwitch: true, silent: true });
  updateDashboard();
  renderVocabList();
@@ -4568,7 +4669,6 @@
  renderActivityLogs();
  renderPlacementIntro();
  syncUserDataFromCloud();
- loadNewsList(false);
  });
  </script>
 </body>
